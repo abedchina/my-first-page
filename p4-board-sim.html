@@ -11,9 +11,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700&family=Heebo:wght@400;500;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
 <style>
-/* Layout: lab bench. The real board drawn to scale from the Fusion design (200 x 130 mm, blue soldermask,
-   gold pads, white silkscreen, the ESP32-P4 sitting on JP1), external modules under it, I2C panel beside it.
-   One deliberate dark bench look. */
+/* Layout: lab bench. The real board to scale (200 x 130 mm) with the ESP32-P4 on JP1, a parts tray above it,
+   wires from the parts to the header holes on the right, the I2C panel beside it. One deliberate dark bench look. */
 :root {
   --bench: #10161d;
   --panel: #18212b;
@@ -32,68 +31,66 @@
 html, body { background: var(--bench); color: var(--ink); }
 body { font-family: var(--f-body); font-size: 15px; }
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bench); }
-.wrap { direction: rtl; max-width: 1320px; margin: 0 auto; padding-block: 20px 40px;
-  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
-  display: grid; gap: 18px; }
-header { display: grid; gap: 6px; }
+.wrap { direction: rtl; max-width: 1360px; margin: 0 auto; padding-block: 20px 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 16px; }
 h1 { font-family: var(--f-display); font-size: clamp(22px, 3.2vw, 32px); margin: 0; text-wrap: balance; }
 h1 small { font-family: var(--f-mono); font-size: .45em; color: var(--muted); font-weight: 400; margin-inline-start: 8px; letter-spacing: 1px; }
-.sub { color: var(--muted); margin: 0; max-width: 80ch; line-height: 1.6; }
-.grid { display: grid; grid-template-columns: minmax(0, 1fr) 350px; gap: 18px; align-items: start; }
-@media (max-width: 1050px) { .grid { grid-template-columns: minmax(0, 1fr); } }
-.main { display: grid; gap: 14px; min-width: 0; }
-.pcbbox { background: #0b1016; border: 1px solid var(--line); border-radius: 12px; padding: 10px; overflow-x: auto; }
-#pcb { display: block; width: 100%; min-width: 640px; height: auto; }
-#pcb .dip { cursor: pointer; }
-#pcb .dip:focus-visible { outline: none; }
-#pcb .dip:focus-visible rect.knobsw { stroke: var(--accent); stroke-width: 2; }
-.hint { color: var(--muted); font-size: 13px; margin: 0; }
+.sub { color: var(--muted); margin: 6px 0 0; max-width: 85ch; line-height: 1.6; }
+.grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; align-items: start; }
+@media (max-width: 1080px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+.main { display: grid; gap: 12px; min-width: 0; }
 
-/* external modules plugged into the board's holes */
-.mods { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
-.mod { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px; display: grid; gap: 8px; justify-items: center; align-content: start; }
-.mod h3 { margin: 0; font-family: var(--f-display); font-size: 14px; }
-.pin { font-family: var(--f-mono); font-size: 11px; color: var(--muted); direction: ltr; }
-.btnrow { display: flex; gap: 14px; }
-.btn { width: 60px; height: 60px; border-radius: 50%; border: 6px solid #2a2a2a; cursor: pointer; font-family: var(--f-mono); font-size: 11px;
-  color: #fff; font-weight: 600; box-shadow: 0 4px 0 #000; transition: transform .06s, box-shadow .06s; }
-.btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #000; }
-.btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.btn.mode { background: #1f9d4c; }
-.btn.beep { background: #d4343a; }
-.knob { width: 62px; height: 62px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #f0f0f0, #9aa3ad); position: relative; border: 4px solid #1d4ea3; }
-.knob::after { content: ""; position: absolute; width: 4px; height: 24px; background: #333; left: calc(50% - 2px); top: 4px; border-radius: 2px; }
-input[type=range] { width: 100%; accent-color: var(--accent); }
-.rgb { width: 44px; height: 44px; border-radius: 50%; border: 2px solid #ffffff60; }
-.buzz { width: 52px; height: 52px; border-radius: 50%; background: #111; border: 4px solid #333; display: grid; place-items: center; }
-.buzz i { width: 10px; height: 10px; border-radius: 50%; background: #444; transition: background .1s, box-shadow .1s; }
-.buzz.on i { background: var(--warn); box-shadow: 0 0 14px var(--warn); }
-.lcd { background: #2f6b1f; border: 6px solid #0d4a2a; border-radius: 4px; padding: 6px 8px; font-family: var(--f-mono); color: #0c1f08;
-  font-size: 13px; line-height: 1.35; white-space: pre; direction: ltr; text-align: left; }
-.leds { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; direction: ltr; width: 100%; }
-.led { display: grid; justify-items: center; gap: 3px; }
-.led i { width: 14px; height: 14px; border-radius: 50%; background: #3a1a1a; transition: background .08s, box-shadow .08s; }
-.led.on i { background: #ff4040; box-shadow: 0 0 10px #ff4040; }
-.led span { font-family: var(--f-mono); font-size: 10px; color: var(--muted); }
+.tray { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.tray b { font-family: var(--f-display); font-weight: 500; margin-inline-end: 4px; }
+.part { font-family: var(--f-body); font-size: 14px; padding: 7px 12px; border-radius: 8px; border: 1px solid var(--line); background: #0f151c; color: var(--ink); cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
+.part[aria-pressed="true"] { border-color: var(--accent); background: #0f2533; color: var(--accent); }
+.part:focus-visible, .tb:focus-visible, .bits button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.status { font-size: 13px; color: var(--muted); flex-basis: 100%; }
+.status.err { color: var(--bad); } .status.wrn { color: var(--warn); } .status.good { color: var(--ok); }
 
-aside { display: grid; gap: 14px; min-width: 0; }
-.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; display: grid; gap: 10px; min-width: 0; }
+.pcbbox { background: #0b1016; border: 1px solid var(--line); border-radius: 12px; padding: 8px; overflow-x: auto; }
+#pcb { display: block; width: 100%; min-width: 700px; height: auto; user-select: none; }
+#pcb .hot { cursor: pointer; }
+#pcb .pinhot { cursor: crosshair; }
+
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 10px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px; display: grid; gap: 8px; min-width: 0; }
 .card h2 { font-family: var(--f-display); font-size: 16px; margin: 0; }
+.pc { justify-items: center; align-content: start; position: relative; }
+.pc h3 { margin: 0; font-family: var(--f-display); font-size: 14px; }
+.pc .x { position: absolute; top: 6px; inset-inline-start: 6px; border: 0; background: none; color: var(--muted); cursor: pointer; font-size: 16px; }
+.pin { font-family: var(--f-mono); font-size: 11px; color: var(--muted); direction: ltr; }
+.empty { color: var(--muted); font-size: 14px; padding: 10px 0; grid-column: 1 / -1; }
+.btnr { width: 56px; height: 56px; border-radius: 50%; border: 6px solid #2a2a2a; cursor: pointer; background: #1f9d4c; box-shadow: 0 4px 0 #000; }
+.btnr.r { background: #d4343a; }
+.btnr:active, .btnr.down { transform: translateY(3px); box-shadow: 0 1px 0 #000; }
+.ledbig { width: 26px; height: 26px; border-radius: 50%; background: #3a1a1a; transition: background .08s, box-shadow .08s; }
+.ledbig.on { background: #ff4040; box-shadow: 0 0 16px #ff4040; }
+.rgb { width: 40px; height: 40px; border-radius: 50%; border: 2px solid #ffffff50; background: #222; }
+.buzz { width: 48px; height: 48px; border-radius: 50%; background: #111; border: 4px solid #333; display: grid; place-items: center; }
+.buzz i { width: 10px; height: 10px; border-radius: 50%; background: #444; }
+.buzz.on i { background: var(--warn); box-shadow: 0 0 14px var(--warn); }
+.lcd { background: #2f6b1f; border: 6px solid #0d4a2a; border-radius: 4px; padding: 5px 7px; font-family: var(--f-mono); color: #0c1f08; font-size: 12px; line-height: 1.35; white-space: pre; direction: ltr; }
+.lcd.off { background: #1b2a17; color: transparent; }
+.knob { width: 54px; height: 54px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #f0f0f0, #9aa3ad); position: relative; border: 4px solid #1d4ea3; }
+.knob::after { content: ""; position: absolute; width: 4px; height: 20px; background: #333; left: calc(50% - 2px); top: 3px; border-radius: 2px; }
+input[type=range] { width: 100%; accent-color: var(--accent); }
+.io { display: flex; gap: 6px; }
+.io button { font-family: var(--f-mono); font-size: 12px; padding: 4px 10px; border-radius: 6px; border: 1px solid var(--line); background: #0f151c; color: var(--ink); cursor: pointer; }
+.io button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+
+aside { display: grid; gap: 12px; min-width: 0; }
 .bits { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; direction: ltr; }
 .bits button { font-family: var(--f-mono); font-size: 14px; padding: 8px 0; border-radius: 6px; border: 1px solid var(--line); background: #0f151c; color: var(--muted); cursor: pointer; }
 .bits button[aria-pressed="true"] { background: #2a1214; color: #ff7a7a; border-color: #ff5d5d80; }
-.bits button:focus-visible, .tb:focus-visible { outline: 2px solid var(--accent); }
 .bithead { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; direction: ltr; font-family: var(--f-mono); font-size: 10px; color: var(--muted); text-align: center; }
 .val { font-family: var(--f-mono); font-size: 14px; direction: ltr; text-align: left; font-variant-numeric: tabular-nums; }
-pre.code { margin: 0; background: #0b1016; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font-family: var(--f-mono); font-size: 12.5px;
-  color: #cde3ff; direction: ltr; text-align: left; overflow-x: auto; line-height: 1.55; }
+pre.code { margin: 0; background: #0b1016; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font-family: var(--f-mono); font-size: 12.5px; color: #cde3ff; direction: ltr; text-align: left; overflow-x: auto; line-height: 1.55; }
 .log { font-family: var(--f-mono); font-size: 12px; direction: ltr; text-align: left; display: grid; gap: 2px; max-height: 200px; overflow: auto; color: var(--muted); }
-.log .w { color: var(--ink); }
-.log .n { color: var(--bad); }
+.log .w { color: var(--ink); } .log .n { color: var(--bad); }
 .small { color: var(--muted); font-size: 13px; line-height: 1.55; margin: 0; }
 .pill { display: inline-block; font-family: var(--f-mono); font-size: 12px; padding: 2px 8px; border-radius: 99px; border: 1px solid var(--line); }
-.pill.ok { color: var(--ok); border-color: #3ddc8460; }
-.pill.bad { color: var(--bad); border-color: #ff5d5d60; }
+.pill.ok { color: var(--ok); border-color: #3ddc8460; } .pill.bad { color: var(--bad); border-color: #ff5d5d60; } .pill.off { color: var(--muted); }
 .rowbtns { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .tb { font-family: var(--f-body); font-size: 13px; padding: 6px 12px; border-radius: 6px; border: 1px solid var(--line); background: #0f151c; color: var(--ink); cursor: pointer; }
 .tb:hover { border-color: var(--accent); }
@@ -103,68 +100,32 @@ pre.code { margin: 0; background: #0b1016; border: 1px solid var(--line); border
 <div class="wrap">
   <header>
     <h1>סימולטור לוח P4 AI <small>ABED MIHILIA 2 2026</small></h1>
-    <p class="sub">הלוח שלך כמו שתכננו אותו ב-Fusion, בקנה מידה: 200 על 130 מ"מ, ה-ESP32-P4 יושב על JP1, ממירי Mini560, ה-PCF8574 עם מתג הכתובת, החוצץ 74HCT244, חורי ה-IO, שקעי המתח ושלושת שטחי החורים. מתחת ללוח: הרכיבים שהתלמיד מחבר לחורים. כל פעולה מראה מה עבר בקו ה-I2C ואת שורת ה-MicroPython.</p>
+    <p class="sub">1. לחץ על מתג ההדלקה <b>S1</b> בלוח, וה-P4 יעלה עם הלאונצ'ר. 2. בחר רכיב במגש, ולחץ על חור ב-JP2 או JP3 (בצד ימין של הלוח) כדי לחבר אותו. 3. במסך ה-P4 פתח <b>Developer Mode</b> (תוכנית לדוגמה) או <b>IO Lab</b> (שליטה ידנית בכל פין).</p>
   </header>
 
   <div class="grid">
     <div class="main">
-      <div class="pcbbox"><svg id="pcb" viewBox="0 0 1000 650" role="img" aria-label="הלוח ESP P4 AI ABED2926"></svg></div>
-      <p class="hint">לחץ על המתגים הלבנים של SW1 (מתחת ל-PCF8574) כדי לשנות את הכתובת. הנקודות האדומות ליד D0-D7 ב-JP2 הן היציאות.</p>
-
-      <div class="mods">
-        <div class="mod">
-          <h3>2 כפתורים</h3>
-          <div class="btnrow">
-            <button class="btn mode" id="bMode">MODE</button>
-            <button class="btn beep" id="bBeep">BEEP</button>
-          </div>
-          <span class="pin">JP3: IO33 · IO34</span>
-        </div>
-        <div class="mod">
-          <h3>פוטנציומטר</h3>
-          <div class="knob" id="knob"></div>
-          <label for="pot" class="pin">0-100%</label>
-          <input type="range" id="pot" min="0" max="100" value="57">
-          <span class="pin">JP3: IO52 (ADC)</span>
-        </div>
-        <div class="mod">
-          <h3>נורת RGB</h3>
-          <div class="rgb" id="rgb"></div>
-          <span class="pin" id="rgbv"></span>
-          <span class="pin">JP3: IO49 IO50 IO51</span>
-        </div>
-        <div class="mod">
-          <h3>זמזם</h3>
-          <div class="buzz" id="buzz"><i></i></div>
-          <span class="pin">JP2: IO28</span>
-        </div>
-        <div class="mod">
-          <h3>מנוע סרוו</h3>
-          <svg viewBox="0 0 120 70" width="120" height="70" aria-label="סרוו">
-            <rect x="35" y="40" width="50" height="26" rx="4" fill="#1f5bd8"/>
-            <circle cx="60" cy="50" r="7" fill="#f4f6f8"/>
-            <g id="arm"><rect x="58" y="12" width="4" height="40" rx="2" fill="#f4f6f8"/></g>
-          </svg>
-          <span class="pin" id="servov"></span>
-          <span class="pin">JP2: IO29 · 5V · GND</span>
-        </div>
-        <div class="mod">
-          <h3>מסך LCD 16x2</h3>
-          <div class="lcd" id="lcd"></div>
-          <span class="pin">JP3: SDA SCL · I2C 0x27</span>
-        </div>
-        <div class="mod">
-          <h3>8 לדים על D0-D7</h3>
-          <div class="leds" id="leds"></div>
-          <span class="pin">JP2: D0-D7 (5V)</span>
-        </div>
+      <div class="tray" role="group" aria-label="מגש רכיבים">
+        <b>מגש רכיבים:</b>
+        <button class="part" data-p="led">● לד</button>
+        <button class="part" data-p="button">◉ כפתור</button>
+        <button class="part" data-p="pot">◐ פוטנציומטר</button>
+        <button class="part" data-p="buzzer">♪ זמזם</button>
+        <button class="part" data-p="servo">⟲ סרוו</button>
+        <button class="part" data-p="rgb">◍ RGB</button>
+        <button class="part" data-p="lcd">▭ LCD I2C</button>
+        <span class="status" id="status">בחר רכיב, ואז לחץ על חור בצד ימין של הלוח.</span>
       </div>
+
+      <div class="pcbbox"><svg id="pcb" viewBox="0 0 1210 650" role="img" aria-label="הלוח ESP P4 AI ABED2926"></svg></div>
+
+      <div class="cards" id="cards"></div>
     </div>
 
     <aside>
       <div class="card">
-        <h2>שליחת בייט ידנית ל-D0-D7</h2>
-        <p class="small">כל ביט הוא יציאה אחת של ה-PCF8574, דרך החוצץ ל-D0-D7 ב-JP2. לחיצה מעבירה למצב ידני.</p>
+        <h2>שליחת בייט ל-D0-D7</h2>
+        <p class="small">כל ביט הוא יציאה של ה-PCF8574, דרך החוצץ ל-D0-D7. עובד כשהלוח דולק ו-Developer Mode פתוח.</p>
         <div class="bithead"><span>D7</span><span>D6</span><span>D5</span><span>D4</span><span>D3</span><span>D2</span><span>D1</span><span>D0</span></div>
         <div class="bits" id="bits"></div>
         <div class="val" id="val"></div>
@@ -180,7 +141,7 @@ pre.code { margin: 0; background: #0b1016; border: 1px solid var(--line); border
         <div class="rowbtns"><button class="tb" id="copy">העתק</button><span class="small" id="copied"></span></div>
       </div>
       <div class="card">
-        <h2>מה עבר בקו ה-I2C <span class="pill ok" id="bus">OK</span></h2>
+        <h2>מה עבר בקו ה-I2C <span class="pill off" id="bus">OFF</span></h2>
         <div class="log" id="log"></div>
       </div>
     </aside>
@@ -191,8 +152,7 @@ pre.code { margin: 0; background: #0b1016; border: 1px solid var(--line); border
 (() => {
   const $ = id => document.getElementById(id);
   const NS = "http://www.w3.org/2000/svg";
-  const K = 5;                                        // 1 mm = 5 units
-  const X = x => (x + 10) * K, Y = y => (120 - y) * K;
+  const K = 5, X = x => (x + 10) * K, Y = y => (120 - y) * K;
   const svg = $("pcb");
   function el(tag, attrs, parent = svg, text) {
     const e = document.createElementNS(NS, tag);
@@ -200,203 +160,344 @@ pre.code { margin: 0; background: #0b1016; border: 1px solid var(--line); border
     if (text != null) e.textContent = text;
     parent.appendChild(e); return e;
   }
-  const rectMM = (x1, y1, x2, y2, a, p) => el("rect", Object.assign({ x: X(Math.min(x1, x2)), y: Y(Math.max(y1, y2)), width: Math.abs(x2 - x1) * K, height: Math.abs(y2 - y1) * K }, a), p);
-  const silk = (x, y, t, size = 1.2, a = {}) => el("text", Object.assign({ x: X(x), y: Y(y), fill: "#f4f6f8", "font-family": "IBM Plex Mono, monospace", "font-size": size * K, "font-weight": 600 }, a), svg, t);
+  const R = (x1, y1, x2, y2, a, p) => el("rect", Object.assign({ x: X(Math.min(x1, x2)), y: Y(Math.max(y1, y2)), width: Math.abs(x2 - x1) * K, height: Math.abs(y2 - y1) * K }, a), p);
+  const T = (x, y, t, size = 1.2, a = {}, p = svg) => el("text", Object.assign({ x: X(x), y: Y(y), fill: "#f4f6f8", "font-family": "IBM Plex Mono, monospace", "font-size": size * K, "font-weight": 600 }, a), p, t);
   const pad = (x, y, d = 1.7, drill = 1.0, sq = false, p = svg) => {
-    if (sq) rectMM(x - d / 2, y - d / 2, x + d / 2, y + d / 2, { fill: "#d9b45b" }, p);
-    else el("circle", { cx: X(x), cy: Y(y), r: d / 2 * K, fill: "#d9b45b" }, p);
-    return el("circle", { cx: X(x), cy: Y(y), r: drill / 2 * K, fill: "#0b1016" }, p);
+    if (sq) R(x - d / 2, y - d / 2, x + d / 2, y + d / 2, { fill: "#d9b45b" }, p); else el("circle", { cx: X(x), cy: Y(y), r: d / 2 * K, fill: "#d9b45b" }, p);
+    el("circle", { cx: X(x), cy: Y(y), r: drill / 2 * K, fill: "#0b1016" }, p);
   };
-  const hole = (x, y, d) => el("circle", { cx: X(x), cy: Y(y), r: d / 2 * K, fill: "#0b1016", stroke: "#9fb3c8", "stroke-width": 1 });
-
-  // ---------- board ----------
-  const defs = el("defs", {});
-  const g = el("linearGradient", { id: "mask", x1: 0, y1: 0, x2: 1, y2: 1 }, defs);
-  el("stop", { offset: "0", "stop-color": "#1149a8" }, g); el("stop", { offset: "1", "stop-color": "#0a2f70" }, g);
-  rectMM(-10, -10, 190, 120, { fill: "url(#mask)", rx: 10, stroke: "#061d4a", "stroke-width": 3 });
-  [[-6, -6], [186, -6], [-6, 116], [186, 116], [90, 10], [150, 65], [15, 45]].forEach(([x, y]) => hole(x, y, 3.2));
-
-  // power: J2, S1, U1, U2
-  rectMM(3.5, 105.8, 12.5, 120, { fill: "#141414", rx: 4 }); silk(3.6, 102, "J2"); silk(-2, 99.5, "9-12V center +", 1.1);
-  rectMM(14.5, 101.5, 33.5, 114.5, { fill: "#141414", rx: 6 }); rectMM(17, 104, 31, 112, { fill: "#2b2b2b", rx: 3 });
-  silk(22, 109.2, "ON", 1.6); silk(15, 98.5, "S1 POWER", 1.1);
-  [[12, 78, "U1 = 5V"], [12, 30, "U2 = 3.3V"]].forEach(([cx, cy, t]) => {
-    rectMM(cx - 15.25, cy - 9, cx + 15.25, cy + 9, { fill: "#1a55c2", stroke: "#f4f6f8", "stroke-width": 1.5, rx: 3 });
-    el("circle", { cx: X(cx + 2), cy: Y(cy), r: 5 * K, fill: "#2a2a2a" });
-    rectMM(cx - 8, cy - 3, cx - 3, cy + 3, { fill: "#111" });
-    [-4.46, -7.0, 4.46, 7.0].forEach(dy => { pad(cx + 13.15, cy + dy, 2.0, 1.2); pad(cx - 13.15, cy + dy, 2.0, 1.2); });
-    silk(cx - 6, cy + 10.4, t, 1.3); silk(cx + 16, cy - 6.4, "IN+", 1.2); silk(cx + 16, cy + 5.2, "IN-", 1.2);
-    silk(cx - 21.5, cy - 6.4, "OUT+", 1.2); silk(cx - 21.5, cy + 5.2, "OUT-", 1.2);
-  });
-
-  // free holes: top block and two bottom blocks + power headers
-  const freeBlock = (x0, yc, label, ly) => {
-    for (let c = 0; c < 14; c++) for (let r = 0; r < 9; r++) pad(x0 + c * 2.54, yc - 10.16 + r * 2.54);
-    silk(x0 + 9, ly, label, 1.1);
-  };
-  freeBlock(60, 103, "FREE HOLES", 115.2);
-  freeBlock(40, 4.5, "FREE HOLES", 16.6);
-  freeBlock(98, 4.5, "FREE HOLES", 16.6);
-  [[101, "5V"], [106, "3.3V"], [111, "VIN"], [116, "GND"]].forEach(([x, t]) => {
-    rectMM(x - 1.3, 98, x + 1.3, 108, { fill: "#111", rx: 1 });
-    for (let i = 0; i < 4; i++) pad(x, 99.19 + i * 2.54, 1.6, 1.0);
-    silk(x - 0.4 * t.length, 108.6, t, 1.0);
-  });
-
-  // right side: U3, C2, U$4, C1, SW1, R1-R5, JP2, JP3
-  const dip = (cx, cy, n, name, label) => {
-    const half = (n / 2 - 1) * 2.54 / 2;
-    rectMM(cx - half - 1.4, cy - 2.6, cx + half + 1.4, cy + 2.6, { fill: "#1b1d21", rx: 2 });
-    el("circle", { cx: X(cx - half - 0.6), cy: Y(cy), r: 0.6 * K, fill: "#0a2f70" });
-    for (let i = 0; i < n / 2; i++) { pad(cx - half + i * 2.54, cy - 3.81, 1.6, 0.8); pad(cx - half + i * 2.54, cy + 3.81, 1.6, 0.8); }
-    el("text", { x: X(cx), y: Y(cy - 0.5), fill: "#c8ccd2", "font-family": "IBM Plex Mono, monospace", "font-size": 1.3 * K, "text-anchor": "middle" }, svg, label);
-    silk(cx - half - 1.5, cy + 5.4, name, 1.1);
-  };
-  dip(168, 100, 20, "U3", "74HCT244");
-  dip(168, 80, 16, "U$4", "PCF8574P");
-  [[168, 109, "C2"], [168, 89, "C1"]].forEach(([x, y, t]) => { rectMM(x - 2, y - 1, x + 2, y + 1, { fill: "#e0a51c", rx: 4 }); silk(x + 2.5, y - 0.5, t, 1); });
-  [157, 163, 169, 176, 182.9].forEach((x, i) => {
-    pad(x - 2.54, 57, 1.3, 0.8); pad(x + 2.54, 57, 1.3, 0.8);
-    rectMM(x - 1.7, 56.1, x + 1.7, 57.9, { fill: "#d8c39a", rx: 4 });
-    silk(x - 1.3, 59, "R" + (i + 1), 1); silk(x - 1.5, 53.5, i < 3 ? "10K" : "4.7K", 0.9);
-  });
-  silk(152.5, 71, "PCF 0x20-0x27", 1);
-
-  // SW1 - clickable
-  rectMM(163.6, 65.1, 172.4, 70.9, { fill: "#c2272d", rx: 1 });
-  silk(163.8, 72, "SW1  ON", 1);
-  const dipSw = [];
-  for (let i = 0; i < 3; i++) {
-    const x = 165.46 + i * 2.54;
-    const gsw = el("g", { class: "dip", tabindex: 0, role: "button", "aria-label": "A" + i });
-    rectMM(x - 0.9, 66, x + 0.9, 70, { fill: "#f2f2f2", rx: 0.4 }, gsw);
-    const k = rectMM(x - 0.7, 66.3, x + 0.7, 68, { fill: "#333", rx: 0.3, class: "knobsw" }, gsw);
-    el("text", { x: X(x), y: Y(64), fill: "#f4f6f8", "font-family": "IBM Plex Mono, monospace", "font-size": 0.9 * K, "text-anchor": "middle" }, svg, "A" + i);
-    dipSw.push(k);
-    const toggle = () => { st.a[i] = !st.a[i]; log(`SW1 A${i} ${st.a[i] ? "ON" : "OFF"} -> address ${hex(addr())}`, conflict() ? "n" : ""); lastKey = null; render(); };
-    gsw.addEventListener("click", toggle);
-    gsw.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } });
-  }
-
-  const JP2 = ["D0", "D1", "D2", "D3", "D4", "D5", "D6", "D7", "IO28", "IO29", "IO30", "IO31", "IO32"];
-  const JP3 = ["IO33", "IO34", "IO35", "IO49", "IO50", "IO51", "IO52", "SDA", "SCL", "GND", "GND", "GND", "GND"];
-  const outGlow = [];
-  [[JP2, 101.24, "JP2"], [JP3, 54.24, "JP3"]].forEach(([names, y1, t]) => {
-    rectMM(184.7, y1 - 12 * 2.54 - 1.3, 187.3, y1 + 1.3, { fill: "#111", rx: 1 });
-    names.forEach((n, k) => {
-      const y = y1 - k * 2.54;
-      pad(186, y, 1.7, 1.0, k === 0);
-      silk(180.7, y - 0.5, n, 1);
-      if (t === "JP2" && k < 8) outGlow.push(el("circle", { cx: X(188.6), cy: Y(y), r: 0.8 * K, fill: "#3a1a1a" }));
-    });
-    silk(183, y1 + 2.5, t, 1);
-  });
-  el("text", { x: X(189.7), y: Y(88.5), fill: "#f4f6f8", "font-family": "IBM Plex Mono, monospace", "font-size": 1 * K, transform: `rotate(-90 ${X(189.7)} ${Y(88.5)})` }, svg, "5V OUT");
-  el("text", { x: X(189.7), y: Y(34.5), fill: "#f4f6f8", "font-family": "IBM Plex Mono, monospace", "font-size": 1 * K, transform: `rotate(-90 ${X(189.7)} ${Y(34.5)})` }, svg, "3.3V ONLY");
-
-  silk(-2, 3.2, "ESP32-P4 AI BOARD", 1.2); silk(-2, 0, "Abed Mihilia 2 2026", 2);
-
-  // ---------- the ESP32-P4 module on top (x 34..148, y 20..86.8) ----------
-  rectMM(34, 20, 148, 86.8, { fill: "#0b0d10", stroke: "#2a2f36", "stroke-width": 3, rx: 8 });
-  [[60, 26], [60, 81], [122, 26], [122, 81]].forEach(([x, y]) => el("circle", { cx: X(x), cy: Y(y), r: 1.6 * K, fill: "#9a9a9a" }));
-  rectMM(41, 24, 141, 82.5, { fill: "#04140c", rx: 3 });
-  el("text", { x: X(91), y: Y(21.6), fill: "#6c7682", "font-family": "IBM Plex Mono, monospace", "font-size": 1.3 * K, "text-anchor": "middle" }, svg, 'ESP32-P4  4.3"  (on JP1 2x13)');
-  const scr = [];
-  for (let i = 0; i < 7; i++) scr.push(el("text", { x: X(45), y: Y(77 - i * 7.5), fill: "#7dffb2", "font-family": "IBM Plex Mono, monospace", "font-size": 3.4 * K }));
-
-  // ---------- state + logic (same as main.py) ----------
-  const MODES = ["RUN", "COUNT", "BAR", "MANUAL"];
-  const st = { a: [false, false, false], out: 0xFF, mode: 0, pattern: 1, counter: 0, pot: 57, boot: true };
-  const addr = () => 0x20 | (st.a[0] ? 1 : 0) | (st.a[1] ? 2 : 0) | (st.a[2] ? 4 : 0);
-  const conflict = () => addr() === 0x27;
   const hex = v => "0x" + v.toString(16).toUpperCase().padStart(2, "0");
   const bin = v => "0b" + v.toString(2).padStart(8, "0");
 
-  for (let i = 0; i < 8; i++) { const d = document.createElement("div"); d.className = "led"; d.innerHTML = `<i></i><span>D${i}</span>`; $("leds").appendChild(d); }
-  for (let i = 7; i >= 0; i--) {
-    const b = document.createElement("button"); b.dataset.bit = i; b.textContent = "0"; b.setAttribute("aria-pressed", "false"); b.setAttribute("aria-label", "D" + i);
-    b.addEventListener("click", () => { st.boot = false; st.mode = 3; write(st.out ^ (1 << i), true); render(); });
-    $("bits").appendChild(b);
+  // ================= board drawing =================
+  const defs = el("defs", {});
+  const gr = el("linearGradient", { id: "mask", x1: 0, y1: 0, x2: 1, y2: 1 }, defs);
+  el("stop", { offset: "0", "stop-color": "#1149a8" }, gr); el("stop", { offset: "1", "stop-color": "#0a2f70" }, gr);
+  R(-10, -10, 190, 120, { fill: "url(#mask)", rx: 10, stroke: "#061d4a", "stroke-width": 3 });
+  [[-6, -6], [186, -6], [-6, 116], [186, 116], [90, 10], [150, 65], [15, 45]].forEach(([x, y]) => el("circle", { cx: X(x), cy: Y(y), r: 1.6 * K, fill: "#0b1016", stroke: "#9fb3c8" }));
+
+  R(3.5, 105.8, 12.5, 120, { fill: "#141414", rx: 4 }); T(3.6, 102, "J2"); T(-2, 99.5, "9-12V center +", 1.1);
+  // S1 power switch (clickable)
+  const s1 = el("g", { class: "hot", tabindex: 0, role: "button", "aria-label": "מתג הדלקה S1" });
+  R(14.5, 101.5, 33.5, 114.5, { fill: "#141414", rx: 6 }, s1);
+  const rocker = R(17, 104, 31, 112, { fill: "#2b2b2b", rx: 3 }, s1);
+  const s1txt = T(19.8, 106.8, "OFF", 1.8, {}, s1);
+  T(15, 98.5, "S1 POWER  ← לחץ", 1.1);
+  const pwrLed = el("circle", { cx: X(30), cy: Y(99.3), r: 0.9 * K, fill: "#3a1a1a" });
+
+  [[12, 78, "U1 = 5V"], [12, 30, "U2 = 3.3V"]].forEach(([cx, cy, t]) => {
+    R(cx - 15.25, cy - 9, cx + 15.25, cy + 9, { fill: "#1a55c2", stroke: "#f4f6f8", "stroke-width": 1.5, rx: 3 });
+    el("circle", { cx: X(cx + 2), cy: Y(cy), r: 5 * K, fill: "#2a2a2a" }); R(cx - 8, cy - 3, cx - 3, cy + 3, { fill: "#111" });
+    [-4.46, -7.0, 4.46, 7.0].forEach(dy => { pad(cx + 13.15, cy + dy, 2.0, 1.2); pad(cx - 13.15, cy + dy, 2.0, 1.2); });
+    T(cx - 6, cy + 10.4, t, 1.3); T(cx + 16, cy - 6.4, "IN+", 1.2); T(cx + 16, cy + 5.2, "IN-", 1.2);
+    T(cx - 21.5, cy - 6.4, "OUT+", 1.2); T(cx - 21.5, cy + 5.2, "OUT-", 1.2);
+  });
+  const free = (x0, yc, ly) => { for (let c = 0; c < 14; c++) for (let r = 0; r < 9; r++) pad(x0 + c * 2.54, yc - 10.16 + r * 2.54); T(x0 + 9, ly, "FREE HOLES", 1.1); };
+  free(60, 103, 115.2); free(40, 4.5, 16.6); free(98, 4.5, 16.6);
+  [[101, "5V"], [106, "3.3V"], [111, "VIN"], [116, "GND"]].forEach(([x, t]) => {
+    R(x - 1.3, 98, x + 1.3, 108, { fill: "#111", rx: 1 }); for (let i = 0; i < 4; i++) pad(x, 99.19 + i * 2.54, 1.6, 1.0); T(x - 0.4 * t.length, 108.6, t, 1.0);
+  });
+  const dip = (cx, cy, n, name, label) => {
+    const h = (n / 2 - 1) * 2.54 / 2;
+    R(cx - h - 1.4, cy - 2.6, cx + h + 1.4, cy + 2.6, { fill: "#1b1d21", rx: 2 }); el("circle", { cx: X(cx - h - 0.6), cy: Y(cy), r: 0.6 * K, fill: "#0a2f70" });
+    for (let i = 0; i < n / 2; i++) { pad(cx - h + i * 2.54, cy - 3.81, 1.6, 0.8); pad(cx - h + i * 2.54, cy + 3.81, 1.6, 0.8); }
+    el("text", { x: X(cx), y: Y(cy - 0.5), fill: "#c8ccd2", "font-family": "IBM Plex Mono, monospace", "font-size": 1.3 * K, "text-anchor": "middle" }, svg, label);
+    T(cx - h - 1.5, cy + 5.4, name, 1.1);
+  };
+  dip(168, 100, 20, "U3", "74HCT244"); dip(168, 80, 16, "U$4", "PCF8574P");
+  [[168, 109, "C2"], [168, 89, "C1"]].forEach(([x, y, t]) => { R(x - 2, y - 1, x + 2, y + 1, { fill: "#e0a51c", rx: 4 }); T(x + 2.5, y - 0.5, t, 1); });
+  [157, 163, 169, 176, 182.9].forEach((x, i) => {
+    pad(x - 2.54, 57, 1.3, 0.8); pad(x + 2.54, 57, 1.3, 0.8); R(x - 1.7, 56.1, x + 1.7, 57.9, { fill: "#d8c39a", rx: 4 });
+    T(x - 1.3, 59, "R" + (i + 1), 1); T(x - 1.5, 53.5, i < 3 ? "10K" : "4.7K", 0.9);
+  });
+  T(152.5, 71, "PCF 0x20-0x27", 1);
+  R(163.6, 65.1, 172.4, 70.9, { fill: "#c2272d", rx: 1 }); T(163.8, 72, "SW1  ON", 1);
+  const dipK = [];
+  for (let i = 0; i < 3; i++) {
+    const x = 165.46 + i * 2.54, g = el("g", { class: "hot", tabindex: 0, role: "button", "aria-label": "A" + i });
+    R(x - 0.9, 66, x + 0.9, 70, { fill: "#f2f2f2", rx: 0.4 }, g); dipK.push(R(x - 0.7, 66.3, x + 0.7, 68, { fill: "#333", rx: 0.3 }, g));
+    el("text", { x: X(x), y: Y(64), fill: "#f4f6f8", "font-family": "IBM Plex Mono, monospace", "font-size": 0.9 * K, "text-anchor": "middle" }, svg, "A" + i);
+    const tog = () => { st.a[i] = !st.a[i]; if (st.on) log(`SW1 A${i} ${st.a[i] ? "ON" : "OFF"} -> address ${hex(addr())}`, conflict() ? "n" : ""); lastKey = null; render(); };
+    g.addEventListener("click", tog); g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tog(); } });
   }
 
-  const lines = []; let lastKey = null;
-  function log(text, cls) { lines.unshift(`<div class="${cls}">${text}</div>`); if (lines.length > 14) lines.pop(); $("log").innerHTML = lines.join(""); }
+  // headers JP2 / JP3 with clickable pins
+  const PINS = {};                                            // name -> {x, y, kind}
+  const JP2 = ["D0", "D1", "D2", "D3", "D4", "D5", "D6", "D7", "IO28", "IO29", "IO30", "IO31", "IO32"];
+  const JP3 = ["IO33", "IO34", "IO35", "IO49", "IO50", "IO51", "IO52", "SDA", "SCL", "GND", "GND2", "GND3", "GND4"];
+  const glow = {};
+  [[JP2, 101.24, "JP2"], [JP3, 54.24, "JP3"]].forEach(([names, y1, t]) => {
+    R(184.7, y1 - 12 * 2.54 - 1.3, 187.3, y1 + 1.3, { fill: "#111", rx: 1 });
+    names.forEach((n, k) => {
+      const y = y1 - k * 2.54, label = n.startsWith("GND") ? "GND" : n;
+      pad(186, y, 1.7, 1.0, k === 0); T(180.7, y - 0.5, label, 1);
+      PINS[n] = { x: 186, y, label, kind: n[0] === "D" ? "D" : n.startsWith("IO") ? "IO" : n.startsWith("GND") ? "GND" : "I2C" };
+      if (n[0] === "D") glow[n] = el("circle", { cx: X(188.6), cy: Y(y), r: 0.8 * K, fill: "#3a1a1a" });
+      const hot = el("circle", { cx: X(186), cy: Y(y), r: 1.4 * K, fill: "transparent", class: "pinhot", tabindex: 0, role: "button", "aria-label": "חור " + label });
+      hot.addEventListener("click", () => connect(n)); hot.addEventListener("keydown", e => { if (e.key === "Enter") connect(n); });
+    });
+    T(183, y1 + 2.5, t, 1);
+  });
+  T(-2, 3.2, "ESP32-P4 AI BOARD", 1.2); T(-2, 0, "Abed Mihilia 2 2026", 2);
+
+  // ESP32-P4 module + its screen
+  R(34, 20, 148, 86.8, { fill: "#0b0d10", stroke: "#2a2f36", "stroke-width": 3, rx: 8 });
+  [[60, 26], [60, 81], [122, 26], [122, 81]].forEach(([x, y]) => el("circle", { cx: X(x), cy: Y(y), r: 1.6 * K, fill: "#9a9a9a" }));
+  const screenBg = R(41, 24, 141, 82.5, { fill: "#050607", rx: 3 });
+  el("text", { x: X(91), y: Y(21.6), fill: "#6c7682", "font-family": "IBM Plex Mono, monospace", "font-size": 1.3 * K, "text-anchor": "middle" }, svg, 'ESP32-P4  4.3"  (on JP1 2x13)');
+  const screen = el("g", {});
+  const wires = el("g", {});                                  // wires drawn above everything
+
+  // ================= state =================
+  const MODES = ["RUN", "COUNT", "BAR", "MANUAL"];
+  const st = { on: false, view: "off", a: [false, false, false], out: 0xFF, mode: 0, pattern: 1, counter: 0, io: {}, beepUntil: 0 };
+  const parts = [];                                           // {id, type, pin, pins, value, pressed}
+  let pick = null, nextId = 1, lastKey = null;
+  const addr = () => 0x20 | (st.a[0] ? 1 : 0) | (st.a[1] ? 2 : 0) | (st.a[2] ? 4 : 0);
+  const lcdOn = () => parts.some(p => p.type === "lcd");
+  const conflict = () => lcdOn() && addr() === 0x27;
+  const NAMES = { led: "לד", button: "כפתור", pot: "פוטנציומטר", buzzer: "זמזם", servo: "סרוו", rgb: "RGB", lcd: "LCD I2C" };
+
+  // ---------- log ----------
+  const lines = [];
+  function log(t, c) { lines.unshift(`<div class="${c || ""}">${t}</div>`); if (lines.length > 14) lines.pop(); $("log").innerHTML = lines.join(""); }
   function write(v, manual) {
+    if (!st.on) return;
     if (conflict()) { if (lastKey !== "c") log("writeto(0x27) -> PCF + LCD answer together: CONFLICT", "n"); lastKey = "c"; return; }
-    st.out = v & 0xFF;
-    const key = addr() + ":" + st.out;
-    if (manual || key !== lastKey) log(`writeto(${hex(addr())}, ${bin(st.out)})  ACK`, "w");
-    lastKey = key;
+    st.out = v & 0xFF; const key = addr() + ":" + st.out;
+    if (manual || key !== lastKey) log(`writeto(${hex(addr())}, ${bin(st.out)})  ACK`, "w"); lastKey = key;
   }
-  function wheel(p) { if (p < 85) return [255 - p * 3, p * 3, 0]; if (p < 170) { p -= 85; return [0, 255 - p * 3, p * 3]; } p -= 170; return [p * 3, 0, 255 - p * 3]; }
+
+  // ---------- tray + connecting ----------
+  const say = (t, c) => { $("status").textContent = t; $("status").className = "status " + (c || ""); };
+  document.querySelectorAll(".part").forEach(b => b.addEventListener("click", () => {
+    pick = pick === b.dataset.p ? null : b.dataset.p;
+    document.querySelectorAll(".part").forEach(x => x.setAttribute("aria-pressed", x.dataset.p === pick));
+    if (!pick) return say("בחר רכיב, ואז לחץ על חור בצד ימין של הלוח.");
+    if (pick === "lcd") return say("LCD מתחבר ל-SDA ו-SCL. לחץ על החור SDA ב-JP3.");
+    if (pick === "rgb") return say("RGB צריך 3 פינים. לחץ על IO49, והוא יתפוס IO49 IO50 IO51.");
+    if (pick === "pot") return say("פוטנציומטר צריך פין ADC. לחץ על IO52 (או IO49-IO51).");
+    say(`בחרת ${NAMES[pick]}. עכשיו לחץ על חור ב-JP2 או JP3.`);
+  }));
+  const used = n => parts.some(p => (p.pins || [p.pin]).includes(n));
+  function connect(n) {
+    const pin = PINS[n]; if (!pick) return say("קודם בחר רכיב במגש.", "wrn");
+    let pins = [n];
+    if (pin.kind === "GND") return say("זה חור GND. רכיב צריך פין אות (D0-D7 או IO).", "err");
+    if (pick === "lcd") { if (n !== "SDA" && n !== "SCL") return say("LCD מתחבר רק ל-SDA/SCL.", "err"); pins = ["SDA", "SCL"]; if (lcdOn()) return say("כבר מחובר LCD.", "wrn"); }
+    else if (pin.kind === "I2C") return say("SDA/SCL שמורים ל-I2C (LCD). בחר פין אחר.", "err");
+    if (pick === "rgb") { if (n !== "IO49") return say("חבר את ה-RGB ל-IO49 (הוא יתפוס IO49 IO50 IO51).", "err"); pins = ["IO49", "IO50", "IO51"]; }
+    if (pick === "pot" && !["IO49", "IO50", "IO51", "IO52"].includes(n)) return say("לפוטנציומטר צריך פין ADC: IO49-IO52.", "err");
+    if (pick === "button" && pin.kind === "D") return say("D0-D7 הם יציאות בלבד (אחרי החוצץ 74HCT244). כפתור לא ייקרא שם. חבר ל-IO.", "err");
+    if ((pick === "pot") && pin.kind === "D") return say("D0-D7 הם יציאות בלבד.", "err");
+    if (pick !== "lcd" && pins.some(used)) return say("הפין הזה כבר תפוס. לחץ X על הרכיב כדי לנתק.", "wrn");
+    const p = { id: nextId++, type: pick, pin: pins[0], pins, value: 57, pressed: false };
+    parts.push(p);
+    let note = "";
+    if (pin.kind === "D" && ["servo", "buzzer"].includes(pick)) note = " (D0-D7 נותנים 5V דרך החוצץ: מתאים לזמזם ולמודולים)";
+    if (pin.kind === "IO" && pick === "led") note = " (IO = 3.3V. בתלמידים: לד עם נגד 330Ω ל-GND)";
+    say(`${NAMES[pick]} חובר ל-${pins.join(" ")}${note}.`, "good");
+    log(`connect ${NAMES[pick]} -> ${pins.join(" ")}`, "");
+    pick = null; document.querySelectorAll(".part").forEach(x => x.setAttribute("aria-pressed", "false"));
+    buildCards(); drawWires(); render();
+  }
+
+  // ---------- part cards ----------
+  function buildCards() {
+    const c = $("cards"); c.innerHTML = "";
+    if (!parts.length) { c.innerHTML = '<div class="empty">עוד לא חיברת רכיבים. בחר רכיב במגש ולחץ על חור ב-JP2 או JP3.</div>'; return; }
+    parts.forEach(p => {
+      const d = document.createElement("div"); d.className = "card pc"; d.dataset.id = p.id;
+      let inner = `<button class="x" aria-label="נתק">✕</button><h3>${NAMES[p.type]}</h3>`;
+      if (p.type === "led") inner += `<div class="ledbig"></div>`;
+      if (p.type === "button") inner += `<button class="btnr${p.id % 2 ? "" : " r"}" aria-label="לחיצה"></button><span class="pin">לחוץ = 0</span>`;
+      if (p.type === "pot") inner += `<div class="knob"></div><input type="range" min="0" max="100" value="${p.value}" aria-label="פוטנציומטר">`;
+      if (p.type === "buzzer") inner += `<div class="buzz"><i></i></div>`;
+      if (p.type === "servo") inner += `<svg viewBox="0 0 120 70" width="110" height="64"><rect x="35" y="40" width="50" height="26" rx="4" fill="#1f5bd8"/><circle cx="60" cy="50" r="7" fill="#f4f6f8"/><g class="arm"><rect x="58" y="12" width="4" height="40" rx="2" fill="#f4f6f8"/></g></svg>`;
+      if (p.type === "rgb") inner += `<div class="rgb"></div>`;
+      if (p.type === "lcd") inner += `<div class="lcd off"></div>`;
+      if (["led", "buzzer"].includes(p.type) && PINS[p.pin].kind === "IO") inner += `<div class="io"><button data-v="0">OUT 0</button><button data-v="1">OUT 1</button></div>`;
+      inner += `<span class="pin">${p.pins.join(" ")}</span><span class="pin val2"></span>`;
+      d.innerHTML = inner; c.appendChild(d);
+      d.querySelector(".x").addEventListener("click", () => { parts.splice(parts.indexOf(p), 1); delete st.io[p.pin]; log(`disconnect ${NAMES[p.type]}`, ""); buildCards(); drawWires(); render(); });
+      const br = d.querySelector(".btnr");
+      if (br) {
+        const dn = e => { e.preventDefault(); p.pressed = true; br.classList.add("down"); onButton(p); render(); };
+        const up = () => { p.pressed = false; br.classList.remove("down"); render(); };
+        br.addEventListener("pointerdown", dn); br.addEventListener("pointerup", up); br.addEventListener("pointerleave", up);
+        br.addEventListener("keydown", e => { if (e.key === " " || e.key === "Enter") dn(e); }); br.addEventListener("keyup", up);
+      }
+      const rg = d.querySelector("input[type=range]"); if (rg) rg.addEventListener("input", e => { p.value = +e.target.value; render(); });
+      d.querySelectorAll(".io button").forEach(b => b.addEventListener("click", () => {
+        if (!st.on) return say("הלוח כבוי. הדלק את S1.", "wrn");
+        st.io[p.pin] = +b.dataset.v; log(`Pin(${p.pin.replace("IO", "")}, Pin.OUT).value(${b.dataset.v})`, "w"); render();
+      }));
+    });
+  }
+
+  // ---------- wires from the header holes to labels on the right ----------
+  function drawWires() {
+    wires.innerHTML = "";
+    const colors = { led: "#ff6b6b", button: "#3ddc84", pot: "#c792ea", buzzer: "#ffb547", servo: "#ff9f43", rgb: "#5ec8ff", lcd: "#7ee0c3" };
+    parts.forEach(p => p.pins.forEach((n, i) => {
+      const pin = PINS[n], x1 = X(pin.x), y1 = Y(pin.y), x2 = 1010 + 6, y2 = Y(pin.y);
+      el("path", { d: `M${x1} ${y1} C ${x1 + 40} ${y1}, ${x2 - 30} ${y2}, ${x2} ${y2}`, stroke: colors[p.type], "stroke-width": 3, fill: "none", "stroke-linecap": "round" }, wires);
+      el("circle", { cx: x1, cy: y1, r: 4, fill: colors[p.type] }, wires);
+      el("text", { x: x2 + 6, y: y2 + 4, fill: colors[p.type], "font-family": "Heebo, sans-serif", "font-size": 13, "font-weight": 700 }, wires, `${NAMES[p.type]}${p.pins.length > 1 ? " " + (i + 1) : ""}`);
+    }));
+  }
+
+  // ---------- P4 screen: off / boot / launcher / dev mode / io lab ----------
+  function txt(x, y, s, size, fill, anchor) { return el("text", { x: X(x), y: Y(y), fill: fill || "#e6edf3", "font-family": "Heebo, IBM Plex Mono, sans-serif", "font-size": size * K, "text-anchor": anchor || "start" }, screen, s); }
+  const TILES = [["Store", "#2f80ed"], ["Clock", "#1b3a6b"], ["Abed", "#0f6b5c"], ["Community", "#d98a1c"], ["Emulators", "#d98a1c"], ["Games", "#d98a1c"], ["Developer Mode", "#5b3cc4"], ["IO Lab", "#127a3d"]];
+  function drawScreen() {
+    screen.innerHTML = "";
+    if (!st.on) { screenBg.setAttribute("fill", "#050607"); return; }
+    screenBg.setAttribute("fill", st.view === "dev" || st.view === "io" ? "#04140c" : "#0e2a33");
+    if (st.view === "boot") {
+      txt(91, 58, "Abed Mihilia P4 Launcher", 4, "#e6edf3", "middle"); txt(91, 51, "0.33.0  ·  starting…", 2.4, "#93a4b5", "middle");
+      txt(91, 42, "PCF8574 power-up = 0xFF → D0-D7 all HIGH", 2.2, "#ffb547", "middle"); return;
+    }
+    if (st.view === "home") {
+      txt(44, 78.5, "Abed Mihilia", 3, "#e6edf3"); txt(44, 74.5, "P4 Launcher", 2, "#5ee0b0"); txt(138, 78, "34.2 GB free", 1.8, "#5ee0b0", "end");
+      TILES.forEach(([name, col], i) => {
+        const cx = 44 + (i % 4) * 24.5, cy = 52 - Math.floor(i / 4) * 21;
+        const g = el("g", { class: "hot", tabindex: 0, role: "button", "aria-label": name }, screen);
+        R(cx, cy, cx + 21, cy + 17, { fill: "#16323c", rx: 3, stroke: i >= 6 ? "#5ee0b0" : "none" }, g);
+        R(cx + 6, cy + 6, cx + 15, cy + 15, { fill: col, rx: 2 }, g);
+        el("text", { x: X(cx + 10.5), y: Y(cy + 2.3), fill: "#e6edf3", "font-family": "Heebo, sans-serif", "font-size": 1.8 * K, "text-anchor": "middle" }, g, name);
+        const go = () => {
+          if (name === "Developer Mode") { st.view = "dev"; st.mode = 0; log("open Developer Mode (MicroPython)", "w"); }
+          else if (name === "IO Lab") { st.view = "io"; log("open IO Lab", "w"); }
+          else { say(`"${name}" עובד בלוח האמיתי. בסימולטור: Developer Mode או IO Lab.`, "wrn"); return; }
+          render();
+        };
+        g.addEventListener("click", go); g.addEventListener("keydown", e => { if (e.key === "Enter") go(); });
+      });
+      txt(91, 26, "400 MHz x2 · PSRAM 27.9 MB · System ready", 1.7, "#93a4b5", "middle");
+      return;
+    }
+    // dev / io views share a header with an X to go home
+    const back = el("g", { class: "hot", tabindex: 0, role: "button", "aria-label": "יציאה" }, screen);
+    R(132, 75, 139.5, 81.5, { fill: "#d4343a", rx: 2 }, back); el("text", { x: X(135.75), y: Y(76.8), fill: "#fff", "font-family": "IBM Plex Mono", "font-size": 3.6 * K, "text-anchor": "middle" }, back, "×");
+    back.addEventListener("click", () => { st.view = "home"; log("exit to launcher", ""); render(); });
+    const c = conflict(), a = addr();
+    if (st.view === "dev") {
+      const pot = parts.find(p => p.type === "pot"), btns = parts.filter(p => p.type === "button");
+      const L = ["Developer Mode · MicroPython",
+        c ? "I2C 0x27: PCF + LCD CONFLICT" : `PCF8574 @ ${hex(a)}   mode ${MODES[st.mode]}`,
+        `D7..D0  ${st.out.toString(2).padStart(8, "0")}`,
+        btns.length ? `buttons: ${btns.map((b, i) => (i === 0 ? "MODE" : i === 1 ? "BEEP" : "BTN") + "=" + (b.pressed ? 0 : 1)).join("  ")}` : "connect a button: 1st=MODE 2nd=BEEP",
+        pot ? `pot ${pot.value}% (${pot.pin})` : "connect a pot to IO52",
+        lcdOn() ? `LCD @ 0x27 ${c ? "CONFLICT" : "ok"}` : "LCD: not connected"];
+      L.forEach((s, i) => txt(44, 77 - i * 8.2, s, 3.1, i === 1 && c ? "#ff5d5d" : i === 0 ? "#5ee0b0" : "#7dffb2"));
+      return;
+    }
+    if (st.view === "io") {
+      txt(44, 77, "IO Lab · pins in use", 3.1, "#5ee0b0");
+      const rows = parts.flatMap(p => p.pins.map(n => [n, p]));
+      if (!rows.length) txt(44, 66, "no parts connected yet", 3, "#93a4b5");
+      rows.slice(0, 7).forEach(([n, p], i) => {
+        let v;
+        if (PINS[n].kind === "D") v = `OUT ${st.out >> +n[1] & 1}  (PCF)`;
+        else if (p.type === "button") v = `IN  ${p.pressed ? 0 : 1}`;
+        else if (p.type === "pot") v = `ADC ${Math.round(p.value * 33) } mV`;
+        else if (n === "SDA" || n === "SCL") v = "I2C";
+        else v = `OUT ${st.io[n] || 0}`;
+        txt(44, 69 - i * 6.6, `${n.padEnd(5)} ${NAMES[p.type].padEnd(6)} ${v}`, 2.8, "#7dffb2");
+      });
+    }
+  }
+
+  function onButton(p) {
+    if (!st.on || st.view !== "dev") return;
+    const btns = parts.filter(q => q.type === "button"), i = btns.indexOf(p);
+    if (i === 0) { st.mode = (st.mode + 1) % 3; log("MODE -> " + MODES[st.mode], ""); }
+    if (i === 1) beep();
+  }
+  let audio;
+  function beep() {
+    const hasBuzz = parts.some(p => p.type === "buzzer");
+    if (hasBuzz) { try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); const o = audio.createOscillator(), g = audio.createGain(); o.frequency.value = 1000; g.gain.value = 0.06; o.connect(g).connect(audio.destination); o.start(); o.stop(audio.currentTime + 0.15); } catch (e) {} }
+    st.beepUntil = Date.now() + 160; log(hasBuzz ? "BEEP 1000 Hz" : "BEEP (connect a buzzer to hear it)", "");
+    const keep = st.out; write(0xFF, true); render(); setTimeout(() => { write(keep, true); render(); }, 180);
+  }
+
+  function wheel(q) { if (q < 85) return [255 - q * 3, q * 3, 0]; if (q < 170) { q -= 85; return [0, 255 - q * 3, q * 3]; } q -= 170; return [q * 3, 0, 255 - q * 3]; }
 
   function render() {
-    const a = addr(), c = conflict();
-    dipSw.forEach((k, i) => k.setAttribute("y", st.a[i] ? Y(70) + 0.3 * K : Y(68)));
-    $("bus").textContent = c ? "CONFLICT" : "OK"; $("bus").className = "pill " + (c ? "bad" : "ok");
-    outGlow.forEach((g, i) => { const on = st.out >> i & 1; g.setAttribute("fill", on ? "#ff4040" : "#3a1a1a"); g.style.filter = on ? "drop-shadow(0 0 4px #ff4040)" : ""; });
-    [...$("leds").children].forEach((e, i) => e.classList.toggle("on", !!(st.out >> i & 1)));
-    [...$("bits").children].forEach(b => { const on = !!(st.out >> +b.dataset.bit & 1); b.textContent = on ? "1" : "0"; b.setAttribute("aria-pressed", on); });
-    $("val").textContent = `${bin(st.out)}  =  ${hex(st.out)}  =  ${st.out}`;
+    const on = st.on, c = conflict(), a = addr();
+    rocker.setAttribute("fill", on ? "#3a3a3a" : "#2b2b2b"); s1txt.textContent = on ? "ON" : "OFF";
+    pwrLed.setAttribute("fill", on ? "#3ddc84" : "#3a1a1a");
+    dipK.forEach((k, i) => k.setAttribute("y", st.a[i] ? Y(69.7) : Y(68)));
+    $("bus").textContent = !on ? "OFF" : c ? "CONFLICT" : "OK"; $("bus").className = "pill " + (!on ? "off" : c ? "bad" : "ok");
+    const out = on ? st.out : 0;
+    Object.keys(glow).forEach(n => { const v = out >> +n[1] & 1; glow[n].setAttribute("fill", v ? "#ff4040" : "#3a1a1a"); glow[n].style.filter = v ? "drop-shadow(0 0 4px #ff4040)" : ""; });
+    [...$("bits").children].forEach(b => { const v = !!(out >> +b.dataset.bit & 1); b.textContent = v ? "1" : "0"; b.setAttribute("aria-pressed", v); });
+    $("val").textContent = on ? `${bin(out)}  =  ${hex(out)}  =  ${out}` : "הלוח כבוי";
 
-    const angle = Math.round(st.pot * 1.8), [r, gg, b] = wheel(Math.round(st.pot * 2.55));
-    $("rgb").style.background = `rgb(${r},${gg},${b})`; $("rgb").style.boxShadow = `0 0 18px rgb(${r},${gg},${b})`;
-    $("rgbv").textContent = `R${r} G${gg} B${b}`;
-    $("arm").setAttribute("transform", `rotate(${angle - 90} 60 50)`); $("servov").textContent = angle + "°";
-    $("knob").style.transform = `rotate(${st.pot * 2.7 - 135}deg)`;
-    const l1 = (c ? "PCF ? SW1=0x27!" : `PCF ${hex(a)} ${MODES[st.mode]}`).padEnd(16).slice(0, 16);
-    const l2 = `POT${String(st.pot).padStart(3)}% SRV${String(angle).padStart(3)}`.padEnd(16).slice(0, 16);
-    $("lcd").textContent = l1 + "\n" + l2;
+    const pot = parts.find(p => p.type === "pot"), potV = pot ? pot.value : 0;
+    const pinLevel = n => !on ? 0 : PINS[n].kind === "D" ? (out >> +n[1] & 1) : (st.io[n] || 0);
+    document.querySelectorAll(".pc").forEach(card => {
+      const p = parts.find(q => q.id === +card.dataset.id); if (!p) return;
+      const v2 = card.querySelector(".val2");
+      if (p.type === "led") { const lv = pinLevel(p.pin); card.querySelector(".ledbig").classList.toggle("on", !!lv); v2.textContent = lv ? "HIGH" : "LOW"; }
+      if (p.type === "buzzer") { const lv = on && (Date.now() < st.beepUntil || (PINS[p.pin].kind === "IO" && st.io[p.pin]) || (PINS[p.pin].kind === "D" && pinLevel(p.pin) && st.view === "dev" && st.mode === 3)); card.querySelector(".buzz").classList.toggle("on", !!lv); v2.textContent = lv ? "ON" : "off"; }
+      if (p.type === "pot") { card.querySelector(".knob").style.transform = `rotate(${p.value * 2.7 - 135}deg)`; v2.textContent = on ? `${p.value}%  ·  ${Math.round(p.value * 33)} mV` : ""; }
+      if (p.type === "servo") { const ang = on ? Math.round(potV * 1.8) : 90; card.querySelector(".arm").setAttribute("transform", `rotate(${ang - 90} 60 50)`); v2.textContent = on ? (pot ? ang + "° (pot)" : "connect a pot") : ""; }
+      if (p.type === "rgb") { const el2 = card.querySelector(".rgb"); if (on && pot) { const [r, g, b] = wheel(Math.round(potV * 2.55)); el2.style.background = `rgb(${r},${g},${b})`; el2.style.boxShadow = `0 0 16px rgb(${r},${g},${b})`; v2.textContent = `R${r} G${g} B${b}`; } else { el2.style.background = "#222"; el2.style.boxShadow = "none"; v2.textContent = on ? "connect a pot" : ""; } }
+      if (p.type === "button") v2.textContent = on ? (p.pressed ? "value() = 0" : "value() = 1") : "";
+      if (p.type === "lcd") { const l = card.querySelector(".lcd"); l.classList.toggle("off", !on);
+        const l1 = (c ? "PCF ? SW1=0x27!" : `PCF ${hex(a)} ${MODES[st.mode]}`).padEnd(16).slice(0, 16), l2 = (pot ? `POT${String(potV).padStart(3)}% SRV${String(Math.round(potV * 1.8)).padStart(3)}` : "Abed Mihilia").padEnd(16).slice(0, 16);
+        l.textContent = l1 + "\n" + l2; v2.textContent = on ? "I2C 0x27" : ""; }
+      card.querySelectorAll(".io button").forEach(b => b.setAttribute("aria-pressed", String((st.io[p.pin] || 0) === +b.dataset.v)));
+    });
 
-    const s = st.boot
-      ? ["ESP32-P4  Developer Mode", "power-up:", "PCF8574 = 0xFF", "D0-D7 all HIGH", "(like the real chip)", "", ""]
-      : ["ESP32-P4  MicroPython",
-         c ? "I2C 0x27: PCF + LCD CONFLICT" : `PCF8574 @ ${hex(a)}`,
-         `mode  ${MODES[st.mode]}`,
-         `D7..D0 ${st.out.toString(2).padStart(8, "0")}`,
-         `pot ${st.pot}%   servo ${angle}°`,
-         `rgb ${r},${gg},${b}`,
-         `LCD 0x27  ${c ? "CONFLICT" : "ok"}`];
-    scr.forEach((t, i) => { t.textContent = s[i] || ""; t.setAttribute("fill", c && i === 1 ? "#ff5d5d" : "#7dffb2"); });
-
-    $("code").textContent = c ? "# SW1 = A0 A1 A2 all ON -> 0x27\n# same address as the LCD!\n# turn one switch OFF"
-      : ["from machine import Pin, I2C", "i2c = I2C(0, scl=Pin(SCL), sda=Pin(SDA))", `PCF = ${hex(a)}            # SW1 = A0 A1 A2`,
-         `i2c.writeto(PCF, bytes([${bin(st.out)}]))   # ${hex(st.out)}`].concat(st.mode === 2 ? [`# BAR: pot ${st.pot}% -> ${Math.round(st.pot * 8 / 100)} LEDs`] : []).join("\n");
+    drawScreen();
+    $("code").textContent = !on ? "# board is OFF - press S1"
+      : c ? "# SW1 = A0 A1 A2 all ON -> 0x27\n# same address as the LCD!\n# turn one switch OFF"
+      : ["from machine import Pin, I2C", "i2c = I2C(0, scl=Pin(SCL), sda=Pin(SDA))", `PCF = ${hex(a)}            # SW1 = A0 A1 A2`, `i2c.writeto(PCF, bytes([${bin(out)}]))   # ${hex(out)}`]
+          .concat(parts.filter(p => PINS[p.pin].kind === "IO" && ["led", "buzzer"].includes(p.type)).map(p => `Pin(${p.pin.replace("IO", "")}, Pin.OUT).value(${st.io[p.pin] || 0})   # ${NAMES[p.type]}`))
+          .concat(parts.filter(p => p.type === "button").map(p => `Pin(${p.pin.replace("IO", "")}, Pin.IN, Pin.PULL_UP).value()  # -> ${p.pressed ? 0 : 1}`)).join("\n");
   }
 
-  $("bMode").addEventListener("click", () => { st.boot = false; st.mode = (st.mode + 1) % 3; log("MODE -> " + MODES[st.mode], ""); render(); });
-  $("pot").addEventListener("input", e => { st.pot = +e.target.value; render(); });
-  $("all1").addEventListener("click", () => { st.boot = false; st.mode = 3; write(0xFF, true); render(); });
-  $("all0").addEventListener("click", () => { st.boot = false; st.mode = 3; write(0x00, true); render(); });
-  $("auto").addEventListener("click", () => { st.mode = 0; log("MODE -> RUN", ""); render(); });
-  let audio;
-  $("bBeep").addEventListener("click", () => {
-    st.boot = false;
-    try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); const o = audio.createOscillator(), gn = audio.createGain();
-      o.frequency.value = 1000; gn.gain.value = 0.06; o.connect(gn).connect(audio.destination); o.start(); o.stop(audio.currentTime + 0.15); } catch (e) {}
-    $("buzz").classList.add("on"); setTimeout(() => $("buzz").classList.remove("on"), 160);
-    const keep = st.out; write(0xFF, true); render();
-    setTimeout(() => { write(0x00, true); render(); setTimeout(() => { write(keep, true); render(); }, 120); }, 120);
-    log("BEEP 1000 Hz", "");
-  });
-  $("copy").addEventListener("click", () => {
-    const t = $("code").textContent;
-    const done = m => { $("copied").textContent = m; setTimeout(() => $("copied").textContent = "", 1500); };
-    try { navigator.clipboard.writeText(t).then(() => done("הועתק"), () => done("סמן והעתק ידנית")); } catch (e) { done("סמן והעתק ידנית"); }
-  });
+  // power switch
+  const power = () => {
+    st.on = !st.on;
+    if (st.on) { st.view = "boot"; st.out = 0xFF; st.mode = 0; lastKey = null; log("POWER ON - PCF8574 outputs = 0xFF (D0-D7 all ON)", "w"); setTimeout(() => { if (st.on) { st.view = "home"; render(); } }, 2200); }
+    else { st.view = "off"; st.io = {}; log("POWER OFF", "n"); }
+    render();
+  };
+  s1.addEventListener("click", power); s1.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); power(); } });
 
+  // bits panel
+  for (let i = 7; i >= 0; i--) {
+    const b = document.createElement("button"); b.dataset.bit = i; b.textContent = "0"; b.setAttribute("aria-pressed", "false"); b.setAttribute("aria-label", "D" + i);
+    b.addEventListener("click", () => { if (!st.on || st.view !== "dev") return say("הדלק את S1 ופתח Developer Mode במסך ה-P4.", "wrn"); st.mode = 3; write(st.out ^ (1 << i), true); render(); });
+    $("bits").appendChild(b);
+  }
+  const manual = v => { if (!st.on || st.view !== "dev") return say("הדלק את S1 ופתח Developer Mode במסך ה-P4.", "wrn"); st.mode = 3; write(v, true); render(); };
+  $("all1").addEventListener("click", () => manual(0xFF)); $("all0").addEventListener("click", () => manual(0));
+  $("auto").addEventListener("click", () => { st.mode = 0; render(); });
+  $("copy").addEventListener("click", () => { const done = m => { $("copied").textContent = m; setTimeout(() => $("copied").textContent = "", 1500); };
+    try { navigator.clipboard.writeText($("code").textContent).then(() => done("הועתק"), () => done("סמן והעתק ידנית")); } catch (e) { done("סמן והעתק ידנית"); } });
+
+  // program loop (same as main.py)
   setInterval(() => {
-    if (st.boot || st.mode === 3) return;
-    let v;
+    if (!st.on || st.view !== "dev" || st.mode === 3) { if (st.on) render(); return; }
+    const pot = parts.find(p => p.type === "pot"); let v;
     if (st.mode === 0) { st.pattern = st.pattern === 0x80 ? 1 : st.pattern << 1; v = st.pattern; }
     else if (st.mode === 1) { st.counter = (st.counter + 1) & 0xFF; v = st.counter; }
-    else { const n = Math.round(st.pot * 8 / 100); v = n ? (0xFF >> (8 - n)) : 0; }
+    else { const n = Math.round((pot ? pot.value : 0) * 8 / 100); v = n ? (0xFF >> (8 - n)) : 0; }
     write(v, false); render();
   }, 220);
 
-  log("power-up: PCF8574 outputs = 0xFF (all D0-D7 ON)", "w");
+  // start: a few parts already plugged in so the page shows something, board OFF
+  const preset = [["led", "D0"], ["led", "D1"], ["button", "IO33"], ["button", "IO34"], ["pot", "IO52"], ["buzzer", "IO28"], ["servo", "IO29"], ["lcd", "SDA"]];
+  preset.forEach(([t, n]) => { pick = t; connect(n); });
+  say("דוגמה: כבר חיברתי כמה רכיבים. לחץ על S1 כדי להדליק את הלוח.", "");
+  log("board OFF - press S1", "");
   render();
-  setTimeout(() => { st.boot = false; render(); }, 2200);
 })();
 </script>
 
