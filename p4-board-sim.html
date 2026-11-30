@@ -49,6 +49,12 @@ h1 small { font-family: var(--f-mono); font-size: .45em; color: var(--muted); fo
 .status.err { color: var(--bad); } .status.wrn { color: var(--warn); } .status.good { color: var(--ok); }
 
 .pcbbox { background: #0b1016; border: 1px solid var(--line); border-radius: 12px; padding: 8px; overflow-x: auto; direction: ltr; }
+.meter { width: 100%; height: 14px; border-radius: 7px; background: #0b1016; border: 1px solid var(--line); overflow: hidden; }
+.meter i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--ok), var(--warn) 70%, var(--bad)); transition: width .08s; }
+.spk { width: 54px; height: 54px; border-radius: 50%; background: #111; border: 4px solid #333; display: flex; gap: 4px; align-items: center; justify-content: center; }
+.spk i { width: 5px; height: 14px; border-radius: 3px; background: #444; transition: height .1s, background .1s; }
+.spk.on i { background: var(--accent); height: 26px; }
+.spk.on i:nth-child(2) { height: 34px; }
 textarea.full { width: 100%; box-sizing: border-box; min-height: 260px; resize: vertical; background: #0b1016; color: #cde3ff; border: 1px solid var(--line);
   border-radius: 8px; padding: 10px; font-family: var(--f-mono); font-size: 12px; line-height: 1.5; direction: ltr; text-align: left; white-space: pre; }
 #pcb { display: block; width: 100%; min-width: 700px; height: auto; user-select: none; }
@@ -121,6 +127,24 @@ pre.code { margin: 0; background: #0b1016; border: 1px solid var(--line); border
 
       <div class="pcbbox"><svg id="pcb" viewBox="0 0 1210 650" role="img" aria-label="הלוח ESP P4 AI ABED2926"></svg></div>
 
+      <div class="cards">
+        <div class="card pc">
+          <h3>מיקרופון של ה-P4</h3>
+          <div class="meter"><i id="micBar"></i></div>
+          <button class="tb" id="clap">👏 מחא כף (החזק)</button>
+          <label for="noise" class="pin">רעש רקע</label>
+          <input type="range" id="noise" min="0" max="60" value="10">
+          <span class="pin" id="micV">בתוך ה-P4</span>
+        </div>
+        <div class="card pc">
+          <h3>רמקול של ה-P4</h3>
+          <div class="spk" id="spk"><i></i><i></i><i></i></div>
+          <div class="io" id="notes">
+            <button data-f="262">דו</button><button data-f="294">רה</button><button data-f="330">מי</button><button data-f="349">פה</button><button data-f="392">סול</button>
+          </div>
+          <span class="pin">בתוך ה-P4 (ES8311 + רמקול)</span>
+        </div>
+      </div>
       <div class="cards" id="cards"></div>
     </div>
 
@@ -253,6 +277,12 @@ pre.code { margin: 0; background: #0b1016; border: 1px solid var(--line); border
   [[60, 26], [60, 81], [122, 26], [122, 81]].forEach(([x, y]) => el("circle", { cx: X(x), cy: Y(y), r: 1.6 * K, fill: "#9a9a9a" }));
   const screenBg = R(41, 24, 141, 82.5, { fill: "#050607", rx: 3 });
   el("text", { x: X(91), y: Y(21.6), fill: "#6c7682", "font-family": "IBM Plex Mono, monospace", "font-size": 1.3 * K, "text-anchor": "middle" }, svg, 'ESP32-P4  4.3"  (on JP1 2x13)');
+  // speaker + microphone on the P4 module (right bezel)
+  el("circle", { cx: X(144.6), cy: Y(70), r: 2.2 * K, fill: "#1a1d22", stroke: "#3a3f46" });
+  for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) el("circle", { cx: X(144.6 + i * 1.1), cy: Y(70 + j * 1.1), r: 0.3 * K, fill: "#55606c" });
+  el("text", { x: X(144.6), y: Y(66), fill: "#8a95a1", "font-family": "IBM Plex Mono, monospace", "font-size": 1 * K, "text-anchor": "middle" }, svg, "SPK");
+  const micDot = el("circle", { cx: X(144.6), cy: Y(40), r: 0.9 * K, fill: "#55606c" });
+  el("text", { x: X(144.6), y: Y(37.2), fill: "#8a95a1", "font-family": "IBM Plex Mono, monospace", "font-size": 1 * K, "text-anchor": "middle" }, svg, "MIC");
   const screen = el("g", {});
   const wires = el("g", {});                                  // wires drawn above everything
 
@@ -397,8 +427,9 @@ pre.code { margin: 0; background: #0b1016; border: 1px solid var(--line); border
         `D7..D0  ${st.out.toString(2).padStart(8, "0")}`,
         btns.length ? `buttons: ${btns.map((b, i) => (i === 0 ? "MODE" : i === 1 ? "BEEP" : "BTN") + "=" + (b.pressed ? 0 : 1)).join("  ")}` : "connect a button: 1st=MODE 2nd=BEEP",
         pot ? `pot ${pot.value}% (${pot.pin})` : "connect a pot to IO52",
-        lcdOn() ? `LCD @ 0x27 ${c ? "CONFLICT" : "ok"}` : "LCD: not connected"];
-      L.forEach((s, i) => txt(44, 77 - i * 8.2, s, 3.1, i === 1 && c ? "#ff5d5d" : i === 0 ? "#5ee0b0" : "#7dffb2"));
+        lcdOn() ? `LCD @ 0x27 ${c ? "CONFLICT" : "ok"}` : "LCD: not connected",
+        `mic ${"▮".repeat(Math.round(st.mic / 10)).padEnd(10, "·")} ${st.mic}%  clap = toggle D0-D7`];
+      L.forEach((s, i) => txt(44, 77 - i * 7.6, s, 3.0, i === 1 && c ? "#ff5d5d" : i === 0 ? "#5ee0b0" : i === 6 && st.mic > 60 ? "#ffb547" : "#7dffb2"));
       return;
     }
     if (st.view === "io") {
@@ -424,10 +455,19 @@ pre.code { margin: 0; background: #0b1016; border: 1px solid var(--line); border
     if (i === 1) beep();
   }
   let audio;
+  function tone(freq, ms, type) {
+    try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); const o = audio.createOscillator(), g = audio.createGain();
+      o.type = type || "square"; o.frequency.value = freq; g.gain.value = type === "sine" ? 0.15 : 0.05; o.connect(g).connect(audio.destination); o.start(); o.stop(audio.currentTime + ms / 1000); } catch (e) {}
+  }
+  function speaker(freq, ms) {
+    if (!st.on) return say("הלוח כבוי. הדלק את S1.", "wrn");
+    tone(freq, ms, "sine"); $("spk").classList.add("on"); setTimeout(() => $("spk").classList.remove("on"), ms);
+    log(`speaker ${freq} Hz (P4)`, "");
+  }
   function beep() {
     const hasBuzz = parts.some(p => p.type === "buzzer");
-    if (hasBuzz) { try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); const o = audio.createOscillator(), g = audio.createGain(); o.frequency.value = 1000; g.gain.value = 0.06; o.connect(g).connect(audio.destination); o.start(); o.stop(audio.currentTime + 0.15); } catch (e) {} }
-    st.beepUntil = Date.now() + 160; log(hasBuzz ? "BEEP 1000 Hz" : "BEEP (connect a buzzer to hear it)", "");
+    if (hasBuzz) tone(1000, 150); else speaker(880, 150);
+    st.beepUntil = Date.now() + 160; log(hasBuzz ? "BEEP 1000 Hz (buzzer)" : "BEEP on the P4 speaker (no buzzer connected)", "");
     const keep = st.out; write(0xFF, true); render(); setTimeout(() => { write(keep, true); render(); }, 180);
   }
 
@@ -570,6 +610,25 @@ pre.code { margin: 0; background: #0b1016; border: 1px solid var(--line); border
     "    time.sleep_ms(150)",
   ].join("\n");
   $("copyFull").addEventListener("click", () => copyText($("full").value, $("copiedFull"), $("full")));
+
+  // microphone (simulated level: background noise + claps) and speaker notes
+  st.mic = 0; let clapping = false, wasLoud = false;
+  const clapDown = e => { e.preventDefault(); clapping = true; }, clapUp = () => { clapping = false; };
+  $("clap").addEventListener("pointerdown", clapDown); $("clap").addEventListener("pointerup", clapUp); $("clap").addEventListener("pointerleave", clapUp);
+  $("clap").addEventListener("keydown", e => { if (e.key === " " || e.key === "Enter") clapDown(e); }); $("clap").addEventListener("keyup", clapUp);
+  document.querySelectorAll("#notes button").forEach(b => b.addEventListener("click", () => speaker(+b.dataset.f, 300)));
+  setInterval(() => {
+    const noise = +$("noise").value;
+    st.mic = !st.on ? 0 : Math.min(100, Math.round(noise * (0.6 + Math.random() * 0.8) + (clapping ? 70 + Math.random() * 25 : 0)));
+    $("micBar").style.width = st.mic + "%";
+    $("micV").textContent = st.on ? `רמה ${st.mic}%` : "הלוח כבוי";
+    micDot.setAttribute("fill", st.mic > 60 ? "#ffb547" : st.on ? "#3ddc84" : "#55606c");
+    const loud = st.mic > 60;
+    if (loud && !wasLoud && st.on && st.view === "dev") {        // clap switch: a loud sound toggles all D0-D7
+      st.mode = 3; write(st.out ? 0x00 : 0xFF, true); log("mic: CLAP -> toggle D0-D7", "w");
+    }
+    wasLoud = loud;
+  }, 90);
 
   // program loop (same as main.py)
   setInterval(() => {
