@@ -48,7 +48,9 @@ h1 small { font-family: var(--f-mono); font-size: .45em; color: var(--muted); fo
 .status { font-size: 13px; color: var(--muted); flex-basis: 100%; }
 .status.err { color: var(--bad); } .status.wrn { color: var(--warn); } .status.good { color: var(--ok); }
 
-.pcbbox { background: #0b1016; border: 1px solid var(--line); border-radius: 12px; padding: 8px; overflow-x: auto; }
+.pcbbox { background: #0b1016; border: 1px solid var(--line); border-radius: 12px; padding: 8px; overflow-x: auto; direction: ltr; }
+textarea.full { width: 100%; box-sizing: border-box; min-height: 260px; resize: vertical; background: #0b1016; color: #cde3ff; border: 1px solid var(--line);
+  border-radius: 8px; padding: 10px; font-family: var(--f-mono); font-size: 12px; line-height: 1.5; direction: ltr; text-align: left; white-space: pre; }
 #pcb { display: block; width: 100%; min-width: 700px; height: auto; user-select: none; }
 #pcb .hot { cursor: pointer; }
 #pcb .pinhot { cursor: crosshair; }
@@ -139,6 +141,12 @@ pre.code { margin: 0; background: #0b1016; border: 1px solid var(--line); border
         <h2>שורת MicroPython</h2>
         <pre class="code" id="code"></pre>
         <div class="rowbtns"><button class="tb" id="copy">העתק</button><span class="small" id="copied"></span></div>
+      </div>
+      <div class="card">
+        <h2>קוד מלא ללוח האמיתי (Thonny)</h2>
+        <p class="small">אותה תוכנית כמו בסימולטור, עם אותם חיבורים. לחץ "העתק", או לחץ בתוך התיבה ואז Ctrl+A ו-Ctrl+C.</p>
+        <textarea class="full" id="full" readonly spellcheck="false"></textarea>
+        <div class="rowbtns"><button class="tb" id="copyFull">העתק את כל הקוד</button><span class="small" id="copiedFull"></span></div>
       </div>
       <div class="card">
         <h2>מה עבר בקו ה-I2C <span class="pill off" id="bus">OFF</span></h2>
@@ -479,8 +487,89 @@ pre.code { margin: 0; background: #0b1016; border: 1px solid var(--line); border
   const manual = v => { if (!st.on || st.view !== "dev") return say("הדלק את S1 ופתח Developer Mode במסך ה-P4.", "wrn"); st.mode = 3; write(v, true); render(); };
   $("all1").addEventListener("click", () => manual(0xFF)); $("all0").addEventListener("click", () => manual(0));
   $("auto").addEventListener("click", () => { st.mode = 0; render(); });
-  $("copy").addEventListener("click", () => { const done = m => { $("copied").textContent = m; setTimeout(() => $("copied").textContent = "", 1500); };
-    try { navigator.clipboard.writeText($("code").textContent).then(() => done("הועתק"), () => done("סמן והעתק ידנית")); } catch (e) { done("סמן והעתק ידנית"); } });
+  // copy: clipboard API, else a selected textarea + execCommand, else leave the text selected for Ctrl+C
+  function copyText(text, msgEl, selectEl) {
+    const done = m => { msgEl.textContent = m; setTimeout(() => msgEl.textContent = "", 2500); };
+    const fallback = () => {
+      let ok = false;
+      try {
+        const ta = document.createElement("textarea"); ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.focus(); ta.select(); ok = document.execCommand("copy"); ta.remove();
+      } catch (e) {}
+      if (selectEl) { if (selectEl.select) { selectEl.focus(); selectEl.select(); } else { const r = document.createRange(); r.selectNodeContents(selectEl); const s = getSelection(); s.removeAllRanges(); s.addRange(r); } }
+      done(ok ? "הועתק" : "הטקסט מסומן: לחץ Ctrl+C");
+    };
+    try { navigator.clipboard.writeText(text).then(() => done("הועתק"), fallback); } catch (e) { fallback(); }
+  }
+  $("copy").addEventListener("click", () => copyText($("code").textContent, $("copied"), $("code")));
+  $("full").value = [
+    "# ESP P4 AI ABED2926 - real board (Thonny / Developer Mode)",
+    "# JP2: D0-D7 = PCF8574 outputs (5V)   IO28 = buzzer   IO29 = servo",
+    "# JP3: IO33 = MODE button  IO34 = BEEP button (to GND)  IO52 = pot (ADC)",
+    "#      SDA/SCL = PCF8574 + LCD 16x2 (0x27, optional)   SW1 = PCF address",
+    "from machine import Pin, I2C, PWM, ADC",
+    "import time",
+    "",
+    "i2c = I2C(0)",
+    "found = i2c.scan()",
+    "print('I2C:', [hex(a) for a in found])",
+    "PCF = None",
+    "for a in range(0x20, 0x27):      # 0x27 is the LCD",
+    "    if a in found:",
+    "        PCF = a",
+    "        break",
+    "print('PCF8574 at', hex(PCF) if PCF is not None else 'NOT FOUND - check SW1')",
+    "",
+    "def outputs(value):              # D7..D0",
+    "    if PCF is not None:",
+    "        i2c.writeto(PCF, bytes([value & 0xFF]))",
+    "",
+    "btn_mode = Pin(33, Pin.IN, Pin.PULL_UP)",
+    "btn_beep = Pin(34, Pin.IN, Pin.PULL_UP)",
+    "pot = ADC(Pin(52))",
+    "buzzer = PWM(Pin(28), freq=1000, duty_u16=0)",
+    "servo = PWM(Pin(29), freq=50, duty_u16=0)",
+    "",
+    "def servo_angle(a):              # 0..180 -> 0.5..2.5 ms",
+    "    servo.duty_u16(int(1638 + a * (8192 - 1638) / 180))",
+    "",
+    "def beep():",
+    "    buzzer.duty_u16(30000)",
+    "    outputs(0xFF)",
+    "    time.sleep_ms(150)",
+    "    buzzer.duty_u16(0)",
+    "",
+    "MODES = ['RUN', 'COUNT', 'BAR']",
+    "mode, pattern, counter = 0, 1, 0",
+    "last_mode = last_beep = 1",
+    "",
+    "while True:",
+    "    m = btn_mode.value()",
+    "    if m == 0 and last_mode == 1:",
+    "        mode = (mode + 1) % 3",
+    "        print('MODE', MODES[mode])",
+    "    last_mode = m",
+    "    b = btn_beep.value()",
+    "    if b == 0 and last_beep == 1:",
+    "        beep()",
+    "    last_beep = b",
+    "",
+    "    raw = pot.read_u16()         # 0..65535",
+    "    servo_angle(raw * 180 // 65535)",
+    "",
+    "    if mode == 0:                # running light",
+    "        pattern = 1 if pattern == 0x80 else pattern << 1",
+    "        outputs(pattern)",
+    "    elif mode == 1:              # binary counter",
+    "        counter = (counter + 1) & 0xFF",
+    "        outputs(counter)",
+    "    else:                        # bar graph from the pot",
+    "        n = raw * 8 // 65536 + (1 if raw else 0)",
+    "        outputs((0xFF >> (8 - n)) if n else 0)",
+    "",
+    "    time.sleep_ms(150)",
+  ].join("\n");
+  $("copyFull").addEventListener("click", () => copyText($("full").value, $("copiedFull"), $("full")));
 
   // program loop (same as main.py)
   setInterval(() => {
