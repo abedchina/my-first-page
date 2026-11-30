@@ -1,0 +1,23 @@
+{
+  "name": "PCF8574 (D0-D7)",
+  "author": "Abed Mihilia",
+  "pins": [
+    "A0",
+    "A1",
+    "A2",
+    "P0",
+    "P1",
+    "P2",
+    "P3",
+    "GND",
+    "P4",
+    "P5",
+    "P6",
+    "P7",
+    "INT",
+    "SCL",
+    "SDA",
+    "VCC"
+  ],
+  "controls": []
+}
