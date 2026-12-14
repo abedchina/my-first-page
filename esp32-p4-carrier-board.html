@@ -9,6 +9,7 @@
 <meta property="og:description" content="Turn the Guition ESP32-P4 4.3-inch board into a complete project platform: motors, I2C expansion and 1350 prototyping holes.">
 <meta property="og:image" content="https://img.tindie.com/images/resize/VOtYYgD1tnm8XShcL2AZrC-hg9c=/p/full-fit-in/2400x2400/i/674636/products/2026-12-12T14:07:55.419Z-board-top.png?1797056472">
 <meta property="og:type" content="website">
+<meta property="og:video" content="https://abedchina.github.io/my-first-page/esp32-p4-assembly.mp4">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
@@ -119,6 +120,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-bet
       <div class="status"><i></i>First batch in production · ships within 14 days of your order</div>
       <div class="btns">
         <a class="btn gold" href="https://www.tindie.com/products/abed-electronics/esp32-p4-ai-carrier-board-v21-bare-pcb/">Buy the bare PCB on Tindie</a>
+        <a class="btn ghost" href="#video">Watch the video</a>
         <a class="btn ghost" href="#assembly">Assembly guide</a>
         <a class="btn ghost" href="https://www.youtube.com/@abedchinaaa">YouTube</a>
       </div>
@@ -296,13 +298,10 @@ for n in range(8):
   <h2>Assembly video</h2>
   <p class="sub">An animated walkthrough of all nine steps. A video filmed on a board from the first batch will follow.</p>
   <!-- To publish the video: put the YouTube video id in data-youtube, e.g. data-youtube="dQw4w9WgXcQ" -->
-  <div class="video" id="videoBox" data-youtube="">
-    <div class="soon">
-      <div class="play"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="#E3B54A"/></svg></div>
-      <h3>Video coming soon</h3>
-      <p>It will be published here and on <a href="https://www.youtube.com/@abedchinaaa" style="color:#E3B54A">my YouTube channel</a> when the first batch arrives. Until then, follow the written guide above.</p>
-    </div>
-  </div>
+  <video class="video-file" controls preload="metadata" playsinline poster="esp32-p4-assembly-poster.jpg" style="width:100%;display:block;border-radius:16px;background:var(--ink);aspect-ratio:16/9">
+    <source src="esp32-p4-assembly.mp4" type="video/mp4">
+  </video>
+  <p class="note">51 seconds, with music. <a href="esp32-p4-assembly.mp4">Open the video on its own</a> · more on <a href="https://www.youtube.com/@abedchinaaa">YouTube</a> and <a href="https://www.tiktok.com/@abedmihilia">TikTok</a>.</p>
 </section>
 
 <section id="share">
@@ -347,11 +346,6 @@ for n in range(8):
     if (navigator.clipboard) navigator.clipboard.writeText(url).then(function(){ say('Link copied'); }, function(){ say(url); });
     else say(url);
   });
-  var box = document.getElementById('videoBox');
-  var id = (box.getAttribute('data-youtube') || '').trim();
-  if (/^[A-Za-z0-9_-]{6,20}$/.test(id)) {
-    box.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + id + '" title="Assembly video" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe>';
-  }
 })();
 </script>
 </body>
