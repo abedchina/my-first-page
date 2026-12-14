@@ -129,7 +129,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-bet
 </header>
 
 <nav class="toc" aria-label="Sections"><div class="wrap">
-  <a href="#features">Features</a><a href="#photos">Photos</a><a href="#bom">Parts list</a><a href="#assembly">Assembly</a><a href="#test">First power-up</a><a href="#pins">Pins and I2C</a><a href="#video">Video</a><a href="#share">Share</a>
+  <a href="#features">Features</a><a href="#photos">Photos</a><a href="#bom">Parts list</a><a href="#assembly">Assembly</a><a href="#test">First power-up</a><a href="#p4">ESP32-P4 and software</a><a href="#pins">Pins and I2C</a><a href="#video">Video</a><a href="#share">Share</a>
 </div></nav>
 
 <main class="wrap">
@@ -220,7 +220,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-bet
     <li><h3>Electrolytic capacitor and DC jack</h3><p>C3 has polarity: the stripe on the can marks the − leg. The DC jack needs more heat on its large pads.</p><div class="parts"><span>C3 100 µF</span><span>J2</span></div></li>
     <li><h3>MINI560 modules</h3><p>Check the module output first (5 V module in U1, 3.3 V module in U2). Match IN and OUT, + and − to the silkscreen.</p><div class="parts"><span>U1 5 V</span><span>U2 3.3 V</span></div></li>
     <li><h3>First power-up – without ICs</h3><p>Do the test in the next section before you insert any IC or mount the ESP32-P4 board.</p></li>
-    <li><h3>Insert the ICs and mount the ESP32-P4</h3><p>Power off. Insert U4, U3 and U5 with the notch matching the socket. Mount the P4 board on JP1 and fix it with the 4 × M2 standoffs.</p><div class="parts"><span>PCF8574</span><span>74HCT244</span><span>L293D</span></div></li>
+    <li><h3>Insert the ICs and mount the ESP32-P4</h3><p>Power off. Insert U4, U3 and U5 with the notch matching the socket. Then mount the P4 board and install the software as shown <a href="#p4">below</a>.</p><div class="parts"><span>PCF8574</span><span>74HCT244</span><span>L293D</span></div></li>
   </ol>
 </section>
 
@@ -233,6 +233,25 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-bet
     <li><h3>Power off, insert ICs, mount the P4</h3><p>Turn S1 off, then insert the ICs and mount the board as in step 9 of the assembly.</p></li>
     <li><h3>I2C scan</h3><p>Run an I2C scan on the ESP32-P4. With all SW1 switches OFF, the PCF8574 answers at <code>0x20</code>. Write <code>0xFF</code> and <code>0x00</code> to it and measure D0–D7 on JP2.</p></li>
   </ol>
+</section>
+
+<section id="p4">
+  <h2>Mount the ESP32-P4 and install the software</h2>
+  <p class="sub">Do this after the first power-up test passed and the ICs are in their sockets.</p>
+  <ol class="steps">
+    <li><h3>Mount the ESP32-P4 board</h3><p>Power off. Hold the Guition JC4880P443C over the dashed outline on the carrier, with its connectors over the cut-outs in the PCB. Press it straight down onto the 2×13 socket JP1, then fix it with four M2 standoffs.</p><div class="parts"><span>JP1 2×13</span><span>4 × M2 standoffs</span></div></li>
+    <li><h3>Flash the launcher</h3><p>Connect the P4 board to your computer with a USB-C data cable. Open <a href="https://espressif.github.io/esptool-js/">esptool-js</a> in Chrome or Edge and click <b>Connect</b>. Set Flash Address to <code>0x0</code>, choose <code>launcher_guition_p4_43_v3_0.29.0_full.bin</code>, click <b>Program</b>, and when it finishes click <b>Reset</b>.</p><div class="check"><b>Download:</b> <a href="https://github.com/abedchina/esp32-p4-launcher-v3-fix">github.com/abedchina/esp32-p4-launcher-v3-fix</a> – the .bin files and the SDcard folder</div></li>
+    <li><h3>Prepare the SD card</h3><p>Format a micro SD card as <b>FAT32</b>. Copy what is <i>inside</i> the <code>SDcard</code> folder to the root of the card, so you see <code>apps</code>, <code>config</code>, <code>roms</code> and <code>update</code> right on the card. Insert it and press RESET: the apps appear on the home screen.</p></li>
+    <li><h3>Run your own code</h3><p>Open Thonny, select the board's MicroPython interpreter, and run a first test: send a byte to the PCF8574 at address <code>0x20</code> and watch D0–D7 on JP2.</p>
+<pre style="background:var(--ink);color:#E8EEFA;border-radius:10px;padding:14px 16px;overflow-x:auto;margin:10px 0 0;font:14px/1.6 'JetBrains Mono',monospace">from machine import I2C
+import time
+
+i2c = I2C(0)          # the board's I2C bus
+for n in range(8):
+    i2c.writeto(0x20, bytes([1 &lt;&lt; n]))
+    time.sleep(0.2)</pre></li>
+  </ol>
+  <p class="note">The launcher 0.29 is a fixed build for the Guition JC4880P443C with the ESP32-P4 v3 chip; the details are in the repository README. Settings → Update is safe from version 0.29.</p>
 </section>
 
 <section id="pins">
@@ -274,7 +293,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-bet
 
 <section id="video">
   <h2>Assembly video</h2>
-  <p class="sub">A step-by-step video of the full build, filmed on a board from the first batch.</p>
+  <p class="sub">An animated walkthrough of all nine steps. A video filmed on a board from the first batch will follow.</p>
   <!-- To publish the video: put the YouTube video id in data-youtube, e.g. data-youtube="dQw4w9WgXcQ" -->
   <div class="video" id="videoBox" data-youtube="">
     <div class="soon">
