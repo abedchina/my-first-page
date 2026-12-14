@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ESP32-P4 AI Carrier Board v2.1 – Assembly Guide and Parts List</title>
+<meta name="description" content="Carrier board for the Guition JC4880P443C ESP32-P4 4.3-inch display: L293D motor driver, PCF8574 I2C expander, 1350 prototyping holes. Parts list, assembly guide and first power-up test.">
+<meta property="og:title" content="ESP32-P4 AI Carrier Board v2.1">
+<meta property="og:description" content="Turn the Guition ESP32-P4 4.3-inch board into a complete project platform: motors, I2C expansion and 1350 prototyping holes.">
+<meta property="og:image" content="https://img.tindie.com/images/resize/VOtYYgD1tnm8XShcL2AZrC-hg9c=/p/full-fit-in/2400x2400/i/674636/products/2026-12-12T14:07:55.419Z-board-top.png?1797056472">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --pcb:#123A8C; --pcb-deep:#0B2459; --gold:#E3B54A; --ink:#14213D; --body:#3D4A63; --muted:#6B7891;
+  --paper:#F7F6F2; --card:#FFFFFF; --line:#E2DFD6; --ok:#1F7A4D; --warn:#A85A12;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--body);font:16px/1.6 Inter,system-ui,sans-serif}
+a{color:var(--pcb)}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;color:var(--ink);line-height:1.15;margin:0}
+code,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.92em}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+/* hero */
+.hero{background:linear-gradient(160deg,var(--pcb) 0%,var(--pcb-deep) 100%);color:#E8EEFA;padding:44px 0 56px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;inset:0;background-image:radial-gradient(circle,rgba(227,181,74,.22) 1.6px,transparent 2px);background-size:22px 22px;mask-image:linear-gradient(90deg,transparent 40%,#000 100%);pointer-events:none}
+.hero .wrap{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:40px;align-items:center}
+.kicker{font:600 13px/1 "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin:0 0 14px}
+.hero h1{color:#fff;font-size:clamp(32px,4.6vw,52px)}
+.hero p.lead{font-size:18px;color:#C9D6F2;margin:18px 0 22px;max-width:520px}
+.status{display:inline-flex;gap:10px;align-items:center;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:7px 14px;font-size:14px;color:#fff;margin-bottom:22px}
+.status i{width:9px;height:9px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 4px rgba(227,181,74,.25)}
+.btns{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;gap:8px;border-radius:10px;padding:12px 20px;font-weight:600;text-decoration:none;border:0;cursor:pointer;font-size:15px;font-family:inherit}
+.btn.gold{background:var(--gold);color:#1B1A14}
+.btn.ghost{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.45)}
+.btn.dark{background:var(--ink);color:#fff}
+.btn.line{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+.hero figure{margin:0;background:#0A1E4A;border-radius:14px;padding:10px;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.hero figure img{width:100%;height:auto;display:block;border-radius:8px;aspect-ratio:3/2;background:#0A1E4A}
+.hero figcaption{font-size:12.5px;color:#9FB2DA;padding:8px 4px 2px}
+/* sections */
+nav.toc{position:sticky;top:0;z-index:5;background:rgba(247,246,242,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:4px;overflow-x:auto;padding-top:8px;padding-bottom:8px}
+nav.toc a{white-space:nowrap;text-decoration:none;color:var(--body);font-size:14px;font-weight:500;padding:6px 12px;border-radius:8px}
+nav.toc a:hover{background:#ECE9E0;color:var(--ink)}
+section{padding:56px 0 8px}
+section h2{font-size:30px;margin-bottom:8px}
+.sub{color:var(--muted);margin:0 0 26px;max-width:720px}
+.grid{display:grid;gap:16px}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g2{grid-template-columns:repeat(2,1fr)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px}
+.card h3{font-size:18px;margin-bottom:6px}
+.card p{margin:0}
+.feat .tag{font:600 12px/1 "JetBrains Mono",monospace;color:var(--pcb);background:#E8EEFA;border-radius:6px;padding:4px 7px;display:inline-block;margin-bottom:10px}
+.warnbox{background:#FFF7E6;border:1px solid #F0D49A;border-left:5px solid var(--warn);border-radius:12px;padding:16px 20px;color:#5A3A0A;margin:22px 0 0}
+.warnbox b{color:#3D2705}
+/* gallery */
+.gallery{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.gallery figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px}
+.gallery img{width:100%;height:auto;aspect-ratio:3/2;object-fit:contain;display:block;border-radius:8px;background:#0A1E4A}
+.gallery figcaption{font-size:13.5px;color:var(--muted);padding:8px 4px 2px}
+.photo-slot{display:grid;place-items:center;text-align:center;min-height:220px;border:2px dashed #CFCABC;border-radius:8px;color:var(--muted);padding:20px;background:repeating-linear-gradient(45deg,#FBFAF7,#FBFAF7 10px,#F4F2EC 10px,#F4F2EC 20px)}
+/* table */
+.tablewrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:14px}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:15px}
+th{font:600 13px/1.3 Inter,sans-serif;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);text-align:left;padding:14px 16px;border-bottom:1.5px solid var(--line);background:#FBFAF7}
+td{padding:11px 16px;border-bottom:1px solid #EFECE4;vertical-align:top}
+tr:last-child td{border-bottom:0}
+td.ref{font-family:"JetBrains Mono",monospace;font-weight:600;color:var(--pcb);white-space:nowrap}
+td.qty{text-align:center;font-weight:600}
+tr.grp td{background:#F4F2EC;font:600 13px/1 "Space Grotesk",sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--ink);padding:10px 16px}
+.note{font-size:14px;color:var(--muted);margin-top:12px}
+/* steps */
+ol.steps{list-style:none;padding:0;margin:0;counter-reset:s;display:grid;gap:14px}
+ol.steps>li{counter-increment:s;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 22px 18px 74px;position:relative}
+ol.steps>li::before{content:counter(s);position:absolute;left:20px;top:18px;width:38px;height:38px;border-radius:10px;background:var(--pcb);color:#fff;font:700 18px/38px "Space Grotesk",sans-serif;text-align:center}
+ol.steps h3{font-size:18px;margin-bottom:4px}
+ol.steps p{margin:0}
+ol.steps .parts{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px}
+ol.steps .parts span{font:600 12.5px/1 "JetBrains Mono",monospace;background:#E8EEFA;color:var(--pcb);border-radius:6px;padding:5px 8px}
+.check{display:flex;gap:10px;align-items:flex-start;margin-top:10px;padding:10px 12px;border-radius:10px;background:#EEF7F1;color:#164A30;font-size:14.5px}
+.check b{color:#0E3A23}
+/* pins */
+.pins td:first-child{font-family:"JetBrains Mono",monospace;font-weight:600;color:var(--ink);white-space:nowrap}
+.addr td{text-align:center;font-family:"JetBrains Mono",monospace}
+.addr td.hl{background:#FFF1D0;font-weight:700}
+/* video */
+.video{background:var(--ink);border-radius:16px;overflow:hidden;aspect-ratio:16/9;display:grid;place-items:center;color:#C9D6F2;position:relative}
+.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.video .soon{text-align:center;padding:24px;max-width:520px}
+.video .soon .play{width:76px;height:76px;border-radius:50%;border:2px solid rgba(255,255,255,.35);display:grid;place-items:center;margin:0 auto 16px}
+.video .soon h3{color:#fff;font-size:22px;margin-bottom:6px}
+/* share */
+.share{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.toast{font-size:14px;color:var(--ok);font-weight:600;min-height:20px}
+footer{margin-top:64px;padding:28px 0 40px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between}
+@media (max-width:820px){
+  .hero .wrap{grid-template-columns:1fr}
+  .g3,.g2,.gallery{grid-template-columns:1fr}
+  ol.steps>li{padding-left:66px}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <p class="kicker">Abed Electronics · Open hardware for the classroom</p>
+      <h1>ESP32-P4 AI Carrier Board v2.1</h1>
+      <p class="lead">Plug the Guition JC4880P443C ESP32-P4 4.3" display board on top, solder the parts you need, and start building robots, sensor and motor projects – all on one board, without a breadboard.</p>
+      <div class="status"><i></i>First batch in production · ships within 14 days of your order</div>
+      <div class="btns">
+        <a class="btn gold" href="https://www.tindie.com/products/abed-electronics/esp32-p4-ai-carrier-board-v21-bare-pcb/">Buy the bare PCB on Tindie</a>
+        <a class="btn ghost" href="#assembly">Assembly guide</a>
+        <a class="btn ghost" href="https://www.youtube.com/@abedchinaaa">YouTube</a>
+      </div>
+    </div>
+    <figure>
+      <img src="https://img.tindie.com/images/resize/Uh7VpajaV-N5qSvD-inbEhBw2og=/p/fit-in/1032x688/filters:fill(fff)/i/674636/products/2026-12-12T14:07:55.419Z-board-top.png?1797056472" alt="Render of the blue carrier board, top side: ESP32-P4 socket on the left, ICs in the middle, two large prototyping areas, power section along the bottom edge" width="1032" height="688">
+      <figcaption>Top side render. Every part is labeled on the silkscreen with its name and value.</figcaption>
+    </figure>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Sections"><div class="wrap">
+  <a href="#features">Features</a><a href="#photos">Photos</a><a href="#bom">Parts list</a><a href="#assembly">Assembly</a><a href="#test">First power-up</a><a href="#pins">Pins and I2C</a><a href="#video">Video</a><a href="#share">Share</a>
+</div></nav>
+
+<main class="wrap">
+
+<section id="features">
+  <h2>What is on the board</h2>
+  <p class="sub">I teach electronics. My students needed one board that holds the ESP32-P4, drives motors, expands the I/O and still leaves room for their own circuits. Breadboards and loose wires kept failing in class, so I designed this board and tested it with real students.</p>
+  <div class="grid g3 feat">
+    <div class="card"><span class="tag">JP1</span><h3>ESP32-P4 socket</h3><p>2×13 header, 4 × M2 mounting holes and cut-outs for the connectors of the Guition JC4880P443C board.</p></div>
+    <div class="card"><span class="tag">J2 · S1 · U1 · U2</span><h3>Power section</h3><p>DC jack 9–12 V (center +), on/off switch, power LED, and footprints for two MINI560 buck modules: 5 V and 3.3 V.</p></div>
+    <div class="card"><span class="tag">U5 · L293D</span><h3>Motor driver</h3><p>Drives 2 DC motors. Motor supply selectable with jumper S2: 5 V or VIN.</p></div>
+    <div class="card"><span class="tag">U4 · U3</span><h3>I2C port expander</h3><p>PCF8574 with a 74HCT244 buffer: 8 extra outputs D0–D7. Address 0x20–0x27 set by DIP switch SW1.</p></div>
+    <div class="card"><span class="tag">1350 holes</span><h3>Prototyping area</h3><p>Two areas of 2.54 mm holes with 5 V and GND rails, next to the ESP32-P4 GPIO headers.</p></div>
+    <div class="card"><span class="tag">THT only</span><h3>Beginner friendly</h3><p>Through-hole parts only. Easy to solder in class, easy to replace a part.</p></div>
+  </div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card"><h3>PCB specs</h3><p>201 × 131 mm · 2 layers · 1.6 mm · HASL · full ground plane on the bottom layer · 4 × M3 corner holes for standoffs.</p></div>
+    <div class="card"><h3>Included</h3><p>1 × bare PCB and this parts list. The ESP32-P4 board and the components are not included.</p></div>
+  </div>
+  <div class="warnbox"><b>Bare PCB only.</b> No parts are soldered and no components are included. The ESP32-P4 board is not included. You buy and solder the parts yourself, using the list below.</div>
+</section>
+
+<section id="photos">
+  <h2>Photos</h2>
+  <p class="sub">Renders of the final design. Photos of the real boards from the first batch will be added here when they arrive.</p>
+  <div class="gallery">
+    <figure>
+      <img src="https://img.tindie.com/images/resize/Uh7VpajaV-N5qSvD-inbEhBw2og=/p/fit-in/1032x688/filters:fill(fff)/i/674636/products/2026-12-12T14:07:55.419Z-board-top.png?1797056472" alt="Render of the top side of the carrier board" loading="lazy">
+      <figcaption>Top side (render)</figcaption>
+    </figure>
+    <figure>
+      <img src="https://img.tindie.com/images/resize/1c3Ka6yjDPEPcTH6NNY2TlU1-os=/p/fit-in/1032x688/filters:fill(fff)/i/674636/products/2026-12-12T14:07:55.419Z-board-bottom.png?1797056472" alt="Render of the bottom side of the carrier board with the full ground plane" loading="lazy">
+      <figcaption>Bottom side (render)</figcaption>
+    </figure>
+    <!-- Real photos: replace a slot below with
+         <figure><img src="photos/real-top.jpg" alt="..."><figcaption>...</figcaption></figure> -->
+    <figure><div class="photo-slot"><div><b>Real photo – top side</b><br>Coming with the first batch</div></div></figure>
+    <figure><div class="photo-slot"><div><b>Real photo – assembled board</b><br>Coming with the first batch</div></div></figure>
+  </div>
+</section>
+
+<section id="bom">
+  <h2>Parts list (BOM)</h2>
+  <p class="sub">Reference designators match the silkscreen. Buy the parts you need: for example, if you do not use motors, you can leave out U5, C3–C5, S2 and the motor headers.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Ref</th><th>Part</th><th>Value / type</th><th>Qty</th></tr></thead>
+    <tbody>
+      <tr class="grp"><td colspan="4">Power</td></tr>
+      <tr><td class="ref">J2</td><td>DC barrel jack, PCB mount</td><td>5.5 × 2.1 mm, 9–12 V, center positive</td><td class="qty">1</td></tr>
+      <tr><td class="ref">S1</td><td>Slide switch, 3 pins</td><td>SPDT, 2.54 mm pitch (ON / OFF)</td><td class="qty">1</td></tr>
+      <tr><td class="ref">U1</td><td>Buck converter module</td><td>MINI560, 5 V output</td><td class="qty">1</td></tr>
+      <tr><td class="ref">U2</td><td>Buck converter module</td><td>MINI560, 3.3 V output</td><td class="qty">1</td></tr>
+      <tr><td class="ref">LED1</td><td>LED, power indicator</td><td>5 mm</td><td class="qty">1</td></tr>
+      <tr><td class="ref">R6</td><td>Resistor, LED current limit</td><td>2.2 kΩ, 1/4 W</td><td class="qty">1</td></tr>
+      <tr class="grp"><td colspan="4">I2C port expander</td></tr>
+      <tr><td class="ref">U4</td><td>I2C 8-bit I/O expander</td><td>PCF8574, DIP-16 (+ socket)</td><td class="qty">1</td></tr>
+      <tr><td class="ref">U3</td><td>Octal buffer</td><td>74HCT244, DIP-20 (+ socket)</td><td class="qty">1</td></tr>
+      <tr><td class="ref">SW1</td><td>DIP switch, I2C address</td><td>3 positions</td><td class="qty">1</td></tr>
+      <tr><td class="ref">R1, R2, R3</td><td>Resistor, address lines</td><td>10 kΩ, 1/4 W</td><td class="qty">3</td></tr>
+      <tr><td class="ref">R4, R5</td><td>Resistor, I2C pull-up (SDA, SCL)</td><td>4.7 kΩ, 1/4 W</td><td class="qty">2</td></tr>
+      <tr><td class="ref">C1, C2</td><td>Ceramic capacitor, decoupling</td><td>100 nF, 2.54 or 5 mm pitch</td><td class="qty">2</td></tr>
+      <tr class="grp"><td colspan="4">Motor driver</td></tr>
+      <tr><td class="ref">U5</td><td>Dual H-bridge motor driver</td><td>L293D, DIP-16 (+ socket)</td><td class="qty">1</td></tr>
+      <tr><td class="ref">C4, C5</td><td>Ceramic capacitor, decoupling</td><td>100 nF</td><td class="qty">2</td></tr>
+      <tr><td class="ref">C3</td><td>Electrolytic capacitor, motor supply</td><td>100 µF, 16 V or higher</td><td class="qty">1</td></tr>
+      <tr><td class="ref">S2</td><td>Motor supply select</td><td>1×3 pin header + jumper (5V / VM / VIN)</td><td class="qty">1</td></tr>
+      <tr><td class="ref">LM, RM</td><td>Motor outputs (JP6 LM, RM)</td><td>1×2 header or 2-pin screw terminal</td><td class="qty">2</td></tr>
+      <tr><td class="ref">JP8</td><td>Motor inputs IN1–IN4</td><td>1×4 pin header</td><td class="qty">1</td></tr>
+      <tr class="grp"><td colspan="4">Headers</td></tr>
+      <tr><td class="ref">JP1</td><td>Socket for the ESP32-P4 board</td><td>2×13 header, 2.54 mm, to match your P4 board</td><td class="qty">1</td></tr>
+      <tr><td class="ref">JP2</td><td>PCF port D0–D7, 5V, GND</td><td>1×10 pin header</td><td class="qty">1</td></tr>
+      <tr><td class="ref">–</td><td>ESP32-P4 GPIO and power rail headers</td><td>Pin headers, 2.54 mm, cut to length</td><td class="qty">as needed</td></tr>
+      <tr><td class="ref">–</td><td>Standoffs</td><td>4 × M3 (corners) and 4 × M2 (P4 board)</td><td class="qty">1 set</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">The value printed on the silkscreen next to each part is the reference. If a value here and on the board differ, the board is right. A detailed BOM PDF is included with every order.</p>
+</section>
+
+<section id="assembly">
+  <h2>Assembly guide</h2>
+  <p class="sub">Solder from the lowest parts to the tallest, so the board lies flat on the table while you work. Plan about 1.5–2 hours for a full build.</p>
+  <ol class="steps">
+    <li><h3>Resistors</h3><p>Bend the legs, insert, solder, and cut the legs short. The values are printed in each box.</p><div class="parts"><span>R1–R3 10 kΩ</span><span>R4, R5 4.7 kΩ</span><span>R6 2.2 kΩ</span></div></li>
+    <li><h3>IC sockets and DIP switch</h3><p>Match the notch of each socket to the notch on the silkscreen. Solder two opposite corner pins first, check that the socket is flat, then solder the rest. Do not insert the ICs yet.</p><div class="parts"><span>U4 DIP-16</span><span>U3 DIP-20</span><span>U5 DIP-16</span><span>SW1</span></div></li>
+    <li><h3>Ceramic capacitors</h3><p>No polarity. Keep the legs short.</p><div class="parts"><span>C1, C2, C4, C5 100 nF</span></div></li>
+    <li><h3>LED and slide switch</h3><p>The LED has polarity: match the long leg (+) to the + mark on the silkscreen. Then solder the power switch.</p><div class="parts"><span>LED1</span><span>S1</span></div></li>
+    <li><h3>Pin headers</h3><p>Solder the headers you need. Tip: plug the header into a breadboard or onto the P4 board to hold it straight while you solder.</p><div class="parts"><span>JP1 2×13</span><span>JP2</span><span>JP8</span><span>S2</span><span>LM, RM</span><span>GPIO and power rails</span></div></li>
+    <li><h3>Electrolytic capacitor and DC jack</h3><p>C3 has polarity: the stripe on the can marks the − leg. The DC jack needs more heat on its large pads.</p><div class="parts"><span>C3 100 µF</span><span>J2</span></div></li>
+    <li><h3>MINI560 modules</h3><p>Check the module output first (5 V module in U1, 3.3 V module in U2). Match IN and OUT, + and − to the silkscreen.</p><div class="parts"><span>U1 5 V</span><span>U2 3.3 V</span></div></li>
+    <li><h3>First power-up – without ICs</h3><p>Do the test in the next section before you insert any IC or mount the ESP32-P4 board.</p></li>
+    <li><h3>Insert the ICs and mount the ESP32-P4</h3><p>Power off. Insert U4, U3 and U5 with the notch matching the socket. Mount the P4 board on JP1 and fix it with the 4 × M2 standoffs.</p><div class="parts"><span>PCF8574</span><span>74HCT244</span><span>L293D</span></div></li>
+  </ol>
+</section>
+
+<section id="test">
+  <h2>First power-up test</h2>
+  <p class="sub">A two-minute check with a multimeter protects the ESP32-P4 board from a soldering mistake.</p>
+  <ol class="steps">
+    <li><h3>Before power</h3><p>Measure resistance between 5 V and GND, and between 3.3 V and GND on the power rail header. It must not be 0 Ω.</p></li>
+    <li><h3>Power on (no ICs, no P4)</h3><p>Connect 9–12 V to J2 and turn S1 to ON. LED1 lights.</p><div class="check"><b>Expected:</b> 5 V rail = 4.9–5.1 V · 3.3 V rail = 3.2–3.4 V · VIN = your adapter voltage</div></li>
+    <li><h3>Power off, insert ICs, mount the P4</h3><p>Turn S1 off, then insert the ICs and mount the board as in step 9 of the assembly.</p></li>
+    <li><h3>I2C scan</h3><p>Run an I2C scan on the ESP32-P4. With all SW1 switches OFF, the PCF8574 answers at <code>0x20</code>. Write <code>0xFF</code> and <code>0x00</code> to it and measure D0–D7 on JP2.</p></li>
+  </ol>
+</section>
+
+<section id="pins">
+  <h2>Pins and I2C address</h2>
+  <div class="grid g2">
+    <div class="card">
+      <h3>Headers</h3>
+      <div class="tablewrap" style="border:0"><table class="pins" style="min-width:0">
+        <tbody>
+          <tr><td>JP2 PCF PORT</td><td>D0–D7 outputs of the PCF8574 (through the 74HCT244 buffer), 5V, GND</td></tr>
+          <tr><td>JP8 MOTOR IN</td><td>IN1–IN4 of the L293D. Right next to D0–D3: one short jumper each to drive the motors from the PCF port</td></tr>
+          <tr><td>LM / RM</td><td>Left motor LM1, LM2 · right motor RM1, RM2</td></tr>
+          <tr><td>S2 MOTOR V</td><td>Jumper on 5V–VM: motors run from 5 V · on VM–VIN: motors run from the DC input</td></tr>
+          <tr><td>Power rails</td><td>5V · 3.3V · VIN · GND</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div class="card">
+      <h3>PCF8574 address (SW1)</h3>
+      <p style="margin-bottom:10px">Switches 1–3 set address bits A0–A2. ON = 1.</p>
+      <div class="tablewrap" style="border:0"><table class="addr" style="min-width:0">
+        <thead><tr><th>SW1-3</th><th>SW1-2</th><th>SW1-1</th><th>Address</th></tr></thead>
+        <tbody>
+          <tr><td>OFF</td><td>OFF</td><td>OFF</td><td class="hl">0x20</td></tr>
+          <tr><td>OFF</td><td>OFF</td><td>ON</td><td>0x21</td></tr>
+          <tr><td>OFF</td><td>ON</td><td>OFF</td><td>0x22</td></tr>
+          <tr><td>OFF</td><td>ON</td><td>ON</td><td>0x23</td></tr>
+          <tr><td>ON</td><td>OFF</td><td>OFF</td><td>0x24</td></tr>
+          <tr><td>ON</td><td>OFF</td><td>ON</td><td>0x25</td></tr>
+          <tr><td>ON</td><td>ON</td><td>OFF</td><td>0x26</td></tr>
+          <tr><td>ON</td><td>ON</td><td>ON</td><td>0x27</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">Using a common I2C LCD? Many of them sit at 0x27. Do not set all three switches ON at the same time as that LCD.</p>
+    </div>
+  </div>
+  <p class="note">Try the board before you solder: <a href="p4-board-sim.html">online board simulator</a> · <a href="https://github.com/abedchina/my-first-page/tree/main/wokwi-p4-board">Wokwi project files</a></p>
+</section>
+
+<section id="video">
+  <h2>Assembly video</h2>
+  <p class="sub">A step-by-step video of the full build, filmed on a board from the first batch.</p>
+  <!-- To publish the video: put the YouTube video id in data-youtube, e.g. data-youtube="dQw4w9WgXcQ" -->
+  <div class="video" id="videoBox" data-youtube="">
+    <div class="soon">
+      <div class="play"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="#E3B54A"/></svg></div>
+      <h3>Video coming soon</h3>
+      <p>It will be published here and on <a href="https://www.youtube.com/@abedchinaaa" style="color:#E3B54A">my YouTube channel</a> when the first batch arrives. Until then, follow the written guide above.</p>
+    </div>
+  </div>
+</section>
+
+<section id="share">
+  <h2>Share this board</h2>
+  <p class="sub">Know a teacher, a maker club or a student who could use it? Send them this page.</p>
+  <div class="share">
+    <button class="btn dark" id="shareBtn" type="button">Share…</button>
+    <button class="btn line" id="copyBtn" type="button">Copy link</button>
+    <a class="btn line" id="waBtn" target="_blank" rel="noopener">WhatsApp</a>
+    <a class="btn line" id="xBtn" target="_blank" rel="noopener">X / Twitter</a>
+    <a class="btn line" id="fbBtn" target="_blank" rel="noopener">Facebook</a>
+    <a class="btn line" id="mailBtn">Email</a>
+  </div>
+  <p class="toast" id="toast" aria-live="polite"></p>
+</section>
+
+</main>
+
+<footer><div class="wrap">
+  <span>© 2026 Abed Mihilia · Abed Electronics</span>
+  <span><a href="https://www.tindie.com/stores/abed-electronics/">Tindie store</a> · <a href="https://www.youtube.com/@abedchinaaa">YouTube</a> · <a href="https://github.com/abedchina">GitHub</a></span>
+</div></footer>
+
+<script>
+(function(){
+  var url = location.href.split('#')[0];
+  var title = 'ESP32-P4 AI Carrier Board v2.1';
+  var text = 'Carrier board for the ESP32-P4 4.3" display: motor driver, I2C expander and 1350 prototyping holes.';
+  var e = encodeURIComponent;
+  document.getElementById('waBtn').href = 'https://wa.me/?text=' + e(title + ' – ' + url);
+  document.getElementById('xBtn').href = 'https://twitter.com/intent/tweet?text=' + e(title) + '&url=' + e(url);
+  document.getElementById('fbBtn').href = 'https://www.facebook.com/sharer/sharer.php?u=' + e(url);
+  document.getElementById('mailBtn').href = 'mailto:?subject=' + e(title) + '&body=' + e(text + '\n\n' + url);
+  var toast = document.getElementById('toast');
+  function say(t){ toast.textContent = t; setTimeout(function(){ toast.textContent=''; }, 2500); }
+  var shareBtn = document.getElementById('shareBtn');
+  if (!navigator.share) shareBtn.style.display = 'none';
+  shareBtn.addEventListener('click', function(){
+    navigator.share({title: title, text: text, url: url}).catch(function(){});
+  });
+  document.getElementById('copyBtn').addEventListener('click', function(){
+    if (navigator.clipboard) navigator.clipboard.writeText(url).then(function(){ say('Link copied'); }, function(){ say(url); });
+    else say(url);
+  });
+  var box = document.getElementById('videoBox');
+  var id = (box.getAttribute('data-youtube') || '').trim();
+  if (/^[A-Za-z0-9_-]{6,20}$/.test(id)) {
+    box.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + id + '" title="Assembly video" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe>';
+  }
+})();
+</script>
+</body>
+</html>
