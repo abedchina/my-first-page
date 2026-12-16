@@ -14,19 +14,57 @@ a.card:hover{border-color:#4FE3A1;transform:translateY(-2px)}
 .num{color:#4FE3A1;font-weight:600;font-size:16px}
 .title{font-family:Rubik,Arial,sans-serif;font-size:28px;font-weight:600;margin:4px 0 6px}
 .desc{color:#B9C4D6;font-size:18px}
+.link{direction:ltr;text-align:right;color:#8FB8FF;font-size:15px;margin-top:8px;word-break:break-all}
 </style></head><body><main>
 <h1>מצגות ESP P4 - חומר לימוד</h1>
-<p class="sub">מצגות ללימוד לוח ESP32-P4 ו-MicroPython</p>
-<div class="list">
-<a class="card" href="ws2812-rmt.html">
-<div class="num">מצגת 1</div>
-<div class="title">טבעת WS2812 ו-RMT ב-ESP32-P4</div>
-<div class="desc">איך ביט אחד הופך לצבע: הפרוטוקול WS2812, יחידת RMT שמייצרת אותו, הקוד, החיבור ופתרון תקלות.</div>
-</a>
-<a class="card" href="can-twai.html">
-<div class="num">מצגת 2</div>
-<div class="title">CAN bus ו-TWAI ב-ESP32-P4</div>
-<div class="desc">רשת של הרבה בקרים על שני חוטים: למה צריך CAN, במה היא שונה מ-UART, הודעות, בוררות ותקלות, והקוד והחיבור ב-ESP32-P4.</div>
-</a>
+<p class="sub">מצגות וחומרי לימוד ללוח ESP32-P4 ו-MicroPython</p>
+<div class="list" id="list">
+<a class="card" href="ws2812-rmt.html"><div class="num">1</div><div class="title">טבעת WS2812 ו-RMT ב-ESP32-P4</div><div class="desc">איך ביט אחד הופך לצבע: הפרוטוקול WS2812, יחידת RMT שמייצרת אותו, הקוד, החיבור ופתרון תקלות.</div></a>
+<a class="card" href="can-twai.html"><div class="num">2</div><div class="title">CAN bus ו-TWAI ב-ESP32-P4</div><div class="desc">רשת של הרבה בקרים על שני חוטים: למה צריך CAN, במה היא שונה מ-UART, הודעות, בוררות ותקלות, והקוד והחיבור ב-ESP32-P4.</div></a>
 </div>
-</main></body></html>
+</main>
+<script>
+/* Every file put in this folder on GitHub shows up here by itself: no need to edit this page.
+   Descriptions for known files; any other file shows its title (HTML) or its name. */
+const DESC = {
+  "ws2812-rmt.html": "איך ביט אחד הופך לצבע: הפרוטוקול WS2812, יחידת RMT שמייצרת אותו, הקוד, החיבור ופתרון תקלות.",
+  "can-twai.html": "רשת של הרבה בקרים על שני חוטים: למה צריך CAN, במה היא שונה מ-UART, הודעות, בוררות ותקלות, והקוד והחיבור ב-ESP32-P4."
+};
+const ORDER = ["ws2812-rmt.html", "can-twai.html"];   /* first ones; newer files follow by name */
+const KIND = {pdf: "PDF", docx: "Word", pptx: "PowerPoint", xlsx: "Excel", mp4: "וידאו", jpg: "תמונה", png: "תמונה", py: "קוד Python", zip: "קובץ ZIP"};
+const base = location.href.replace(/[^/]*([?#].*)?$/, "");
+const esc = s => s.replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+
+async function titleOf(name) {
+  try {
+    const t = await (await fetch(name)).text();
+    const m = t.match(/<title>([^<]*)<\/title>/i);
+    return m ? m[1].trim() : name;
+  } catch (e) { return name; }
+}
+
+(async () => {
+  let files;
+  try {
+    const r = await fetch("https://api.github.com/repos/abedchina/my-first-page/contents/esp-p4-lessons");
+    if (!r.ok) return;                                   /* keep the list written above */
+    files = (await r.json()).filter(f => f.type === "file" && f.name !== "index.html" && !f.name.startsWith("."));
+  } catch (e) { return; }
+  files.sort((a, b) => {
+    const ia = ORDER.indexOf(a.name), ib = ORDER.indexOf(b.name);
+    if (ia >= 0 || ib >= 0) return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib);
+    return a.name.localeCompare(b.name);
+  });
+  const cards = await Promise.all(files.map(async (f, i) => {
+    const ext = f.name.split(".").pop().toLowerCase();
+    const title = ext === "html" ? await titleOf(f.name) : f.name.replace(/\.[^.]+$/, "");
+    const desc = DESC[f.name] || (ext === "html" ? "" : (KIND[ext] || ext.toUpperCase()));
+    const url = base + encodeURI(f.name);
+    return '<a class="card" href="' + esc(encodeURI(f.name)) + '"><div class="num">' + (i + 1) + '</div>' +
+           '<div class="title">' + esc(title) + '</div>' + (desc ? '<div class="desc">' + esc(desc) + '</div>' : '') +
+           '<div class="link">' + esc(decodeURI(url)) + '</div></a>';
+  }));
+  document.getElementById("list").innerHTML = cards.join("");
+})();
+</script>
+</body></html>
