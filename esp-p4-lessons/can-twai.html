@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CAN bus ו-TWAI ב-ESP32-P4</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400..800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400..700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+html,body{margin:0;height:100%;background:#05080F;overflow:hidden}
+#stage{position:fixed;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center center}
+#stage>section{position:absolute;inset:0;width:1920px;height:1080px;overflow:hidden}
+#stage>section:not(.on){display:none!important}
+x-shape{display:block}
+x-shape[kind="arrow-left"]{clip-path:polygon(0 50%,45% 0,45% 28%,100% 28%,100% 72%,45% 72%,45% 100%)}
+x-shape[kind="arrow-down"]{clip-path:polygon(28% 0,72% 0,72% 50%,100% 50%,50% 100%,0 50%,28% 50%)}
+table{border-collapse:collapse}
+th,td{text-align:right;padding:18px 20px;vertical-align:top}
+th{font-family:'Rubik',Arial,sans-serif;font-weight:600;border-bottom:3px solid currentColor}
+td{border-bottom:1px solid rgba(128,128,128,.35)}
+#bar{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);display:flex;gap:12px;align-items:center;
+ font:600 16px Heebo,Arial,sans-serif;color:#B9C4D6;background:rgba(14,20,36,.75);padding:6px 10px;border-radius:30px;z-index:9;direction:ltr}
+#bar button{font:inherit;font-size:20px;width:40px;height:34px;border:0;border-radius:18px;background:#24304D;color:#F3F0E8;cursor:pointer}
+#bar button:hover{background:#4FE3A1;color:#0E1424}
+section { padding: 128px; font-family: 'Heebo', Arial, sans-serif; line-height: 1.5; box-sizing: border-box; }
+.dark { background: #0E1424; color: #F3F0E8; }
+.light { background: #F3F0E8; color: #0E1424; }
+.accent-bg { background: #4FE3A1; color: #0E1424; }
+
+h1, h2, h3 { font-family: 'Rubik', Arial, sans-serif; margin: 0; }
+h1 { font-size: 120px; font-weight: 800; line-height: 1.1; }
+h2 { font-size: 72px; font-weight: 700; line-height: 1.2; }
+h3 { font-size: 40px; font-weight: 600; line-height: 1.3; }
+p { margin: 0; }
+
+.eyebrow { font-size: 26px; font-weight: 600; margin-bottom: 16px; }
+.dark .eyebrow { color: #4FE3A1; }
+.light .eyebrow { color: #0B7A4E; }
+.accent-bg .eyebrow { color: #0E1424; }
+.head { margin-bottom: 48px; }
+
+.lead { font-size: 32px; }
+.dark .lead { color: #B9C4D6; }
+.light .lead { color: #47526A; }
+.body { font-size: 26px; }
+.dark .body { color: #B9C4D6; }
+.light .body { color: #47526A; }
+.mono { font-family: 'JetBrains Mono', 'Courier New', monospace; }
+
+.cards { display: flex; gap: 24px; align-items: stretch; }
+.card { flex: 1; border-radius: 24px; padding: 40px; box-sizing: border-box; }
+.light .card { background: #FBFAF6; border: 2px solid #DDD6C8; }
+.dark .card { background: #162038; border: 2px solid #24304D; }
+.dark .card.hot { border: 2px solid #4FE3A1; }
+.card h3 { margin-bottom: 12px; }
+.tag { font-size: 24px; font-weight: 600; margin-bottom: 12px; }
+.light .tag { color: #0B7A4E; }
+.dark .tag { color: #4FE3A1; }
+.card ul { margin: 16px 0 0; padding: 0 36px 0 0; font-size: 26px; }
+.dark .card ul { color: #B9C4D6; }
+.card li { margin-bottom: 12px; }
+.arr { width: 64px; height: 32px; background: #0B7A4E; align-self: center; flex: none; }
+
+.lbl { position: absolute; margin: 0; white-space: nowrap; font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 26px; font-weight: 600; }
+
+.bytes { display: flex; gap: 24px; }
+.byte { display: flex; flex-direction: column; gap: 10px; }
+.bytelbl { font-size: 26px; font-weight: 600; text-align: center; color: #B9C4D6; }
+.bitrow { display: flex; gap: 6px; }
+.bit { width: 56px; height: 80px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 32px; font-weight: 600; }
+.g1 { background: #4FE3A1; color: #0E1424; }
+.g0 { background: #1E3B33; color: #B9C4D6; }
+.r1 { background: #FF6B6B; color: #0E1424; }
+.r0 { background: #4A2328; color: #B9C4D6; }
+.b1 { background: #5B9BFF; color: #0E1424; }
+.b0 { background: #1F2E4D; color: #B9C4D6; }
+
+.chain { display: flex; flex-direction: column; gap: 32px; }
+.crow { display: flex; gap: 24px; align-items: center; }
+.clbl { width: 520px; flex: none; font-size: 28px; font-weight: 600; }
+.pk { width: 240px; padding: 22px 0; border-radius: 16px; text-align: center; font-size: 28px; font-weight: 600; color: #0E1424; }
+.pk1 { background: #4FE3A1; }
+.pk2 { background: #FFB547; }
+.pk3 { background: #8FB8FF; }
+
+.rise { animation: rise 600ms cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--i, 0) * 140ms); }
+@keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+.fragment { opacity: 0; transform: translateY(16px); transition: opacity 400ms ease, transform 400ms ease; }
+.fragment.visible { opacity: 1; transform: translateY(0); }
+
+.steps { display: flex; flex-direction: column; gap: 18px; }
+.step { display: flex; gap: 28px; align-items: center; }
+.num { width: 60px; height: 60px; border-radius: 30px; flex: none; display: flex; align-items: center; justify-content: center; font-family: 'Rubik', Arial, sans-serif; font-size: 28px; font-weight: 700; background: #0B7A4E; color: #F3F0E8; }
+.steptxt { font-size: 28px; }
+.light .steptxt { color: #2C3548; }
+.pills { display: flex; gap: 16px; flex-wrap: wrap; }
+.pill { font-size: 26px; padding: 10px 24px; border-radius: 40px; background: #24304D; color: #F3F0E8; }
+.vbox { width: 560px; padding: 18px 28px; border-radius: 16px; box-sizing: border-box; text-align: center; font-size: 30px; font-weight: 600; }
+.varr { width: 32px; height: 44px; background: #4FE3A1; align-self: center; }
+
+.field { border-radius: 14px; padding: 16px 12px; box-sizing: border-box; text-align: center; }
+.field .fn { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 26px; font-weight: 600; }
+.field .fb { font-size: 24px; }
+.fdark { background: #0E1424; color: #F3F0E8; }
+.fdark .fb { color: #B9C4D6; }
+.facc { background: #4FE3A1; color: #0E1424; }
+.famb { background: #FFB547; color: #0E1424; }
+.arbrow { display: flex; gap: 20px; align-items: center; }
+.arblbl { width: 300px; flex: none; font-size: 28px; font-weight: 600; }
+.cells { display: flex; gap: 6px; }
+.c { width: 64px; height: 64px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 30px; font-weight: 600; background: #24304D; color: #F3F0E8; }
+.c.win { background: #4FE3A1; color: #0E1424; }
+.c.lose { background: #FFB547; color: #0E1424; }
+.c.off { background: #162038; color: #8A95AD; }
+.state { width: 420px; border-radius: 24px; padding: 32px; box-sizing: border-box; }
+.dark .steptxt { color: #D5DCE8; }
+.codecol { width: 880px; flex: none; margin: 0; font-size: 24px; line-height: 1.45; background: #162038; color: #E6EDF7; border-radius: 20px; padding: 28px 36px; box-sizing: border-box; text-align: left; }
+.light .codecol { background: #0E1424; }
+.cm { color: #7F8BA3; }
+
+</style></head><body>
+<div id="stage">
+<section id="cover" class="dark" lang="he" dir="rtl" style="display:flex;flex-direction:column;justify-content:center" data-transition="fade">
+<svg class="rise" aria-label="ארבעה צמתים, מנוע, בלמים, לוח שעונים ו־ESP32-P4, מחוברים לשני חוטים משותפים CANH ו־CANL, עם נגד בכל קצה" width="760" height="560" viewBox="0 0 760 560" style="position:absolute;left:128px;top:260px;--i:2">
+<path d="M40 380 L720 380" stroke="#FFB547" stroke-width="8" stroke-linecap="round"/>
+<path d="M40 430 L720 430" stroke="#5B9BFF" stroke-width="8" stroke-linecap="round"/>
+<rect x="20" y="372" width="24" height="66" rx="4" fill="#0E1424" stroke="#B9C4D6" stroke-width="4"/>
+<rect x="716" y="372" width="24" height="66" rx="4" fill="#0E1424" stroke="#B9C4D6" stroke-width="4"/>
+<path d="M98 240 L98 380 M122 240 L122 430 M278 240 L278 380 M302 240 L302 430 M458 240 L458 380 M482 240 L482 430 M638 240 L638 380 M662 240 L662 430" stroke="#B9C4D6" stroke-width="4"/>
+<rect x="40" y="130" width="140" height="110" rx="16" fill="#162038" stroke="#24304D" stroke-width="3"/>
+<rect x="220" y="130" width="140" height="110" rx="16" fill="#162038" stroke="#24304D" stroke-width="3"/>
+<rect x="400" y="130" width="140" height="110" rx="16" fill="#162038" stroke="#24304D" stroke-width="3"/>
+<rect x="580" y="130" width="140" height="110" rx="16" fill="#1D4A3A" stroke="#4FE3A1" stroke-width="3"/>
+</svg>
+<p class="rise" style="position:absolute;left:168px;top:420px;width:140px;margin:0;text-align:center;font-size:26px;font-weight:600;--i:2">מנוע</p>
+<p class="rise" style="position:absolute;left:348px;top:420px;width:140px;margin:0;text-align:center;font-size:26px;font-weight:600;--i:2">בלמים</p>
+<p class="rise" style="position:absolute;left:528px;top:404px;width:140px;margin:0;text-align:center;font-size:26px;font-weight:600;line-height:1.2;--i:2">לוח<br>שעונים</p>
+<p class="rise mono" style="position:absolute;left:708px;top:422px;width:140px;margin:0;text-align:center;font-size:24px;font-weight:600;color:#4FE3A1;--i:2">ESP32-P4</p>
+<p class="lbl rise" style="left:300px;top:596px;color:#FFB547;--i:2">CANH</p>
+<p class="lbl rise" style="left:300px;top:700px;color:#5B9BFF;--i:2">CANL</p>
+<p class="lbl rise" style="left:128px;top:760px;color:#B9C4D6;font-size:24px;--i:2">120Ω</p>
+<p class="lbl rise" style="left:806px;top:760px;color:#B9C4D6;font-size:24px;--i:2">120Ω</p>
+<div style="width:880px">
+<p class="eyebrow rise" style="--i:0">ESP32-P4 · תקשורת בין בקרים</p>
+<h1 class="rise" style="--i:1">CAN bus<br>ו־TWAI</h1>
+<p class="lead rise" style="--i:2;margin-top:40px;width:840px">רשת שבה הרבה בקרים מדברים על שני חוטים בלבד: מה היא, למה צריך אותה, ואיך מפעילים אותה מהקוד.</p>
+<p class="rise" style="--i:3;margin-top:56px;font-size:32px;font-weight:600;color:#F3F0E8;border-right:6px solid #4FE3A1;padding-right:24px">מיחלייה עבד אלמגיד</p>
+</div>
+
+</section>
+<section id="why" class="light" lang="he" dir="rtl">
+<p class="eyebrow">הבעיה</p>
+<h2 style="margin-bottom:16px">למה בכלל צריך CAN?</h2>
+<p class="lead" style="margin-bottom:40px">Bosch התחילה לפתח את CAN ב־1983 והציגה אותה ב־1986, כדי להחליף את סבך החוטים ברכב.</p>
+<div class="cards">
+<div class="card rise" style="--i:0;display:flex;flex-direction:column;align-items:center">
+<p class="tag" style="align-self:stretch">לפני</p>
+<h3 style="align-self:stretch">חוט לכל חיבור</h3>
+<svg aria-label="ארבעה בקרים שכל אחד מחובר בחוט נפרד לכל האחרים, שישה חיבורים" width="420" height="240" viewBox="0 0 420 240" style="margin:16px 0">
+<path d="M70 50 L350 50 M70 50 L70 190 M70 50 L350 190 M350 50 L350 190 M350 50 L70 190 M70 190 L350 190" stroke="#FFB547" stroke-width="5"/>
+<circle cx="70" cy="50" r="34" fill="#0E1424"/><circle cx="350" cy="50" r="34" fill="#0E1424"/><circle cx="70" cy="190" r="34" fill="#0E1424"/><circle cx="350" cy="190" r="34" fill="#0E1424"/>
+</svg>
+<p class="body" style="align-self:stretch">4 בקרים צריכים 6 חיבורים, ו־10 בקרים כבר צריכים 45. כל בקר חדש מוסיף עוד חוטים.</p>
+</div>
+<div class="card rise" style="--i:1;display:flex;flex-direction:column;align-items:center;border-color:#0B7A4E">
+<p class="tag" style="align-self:stretch">עם CAN</p>
+<h3 style="align-self:stretch">שני חוטים לכולם</h3>
+<svg aria-label="ארבעה בקרים שמחוברים כולם לאותם שני חוטים" width="420" height="240" viewBox="0 0 420 240" style="margin:16px 0">
+<path d="M20 170 L400 170" stroke="#0B7A4E" stroke-width="6"/>
+<path d="M20 200 L400 200" stroke="#5B9BFF" stroke-width="6"/>
+<path d="M60 84 L60 170 M80 84 L80 200 M160 84 L160 170 M180 84 L180 200 M260 84 L260 170 M280 84 L280 200 M340 84 L340 170 M360 84 L360 200" stroke="#47526A" stroke-width="4"/>
+<circle cx="70" cy="60" r="34" fill="#0E1424"/><circle cx="170" cy="60" r="34" fill="#0E1424"/><circle cx="270" cy="60" r="34" fill="#0E1424"/><circle cx="350" cy="60" r="34" fill="#0E1424"/>
+</svg>
+<p class="body" style="align-self:stretch">כל הבקרים על אותו זוג חוטים. בקר חדש מתחבר לזוג הזה, בלי לחווט מחדש.</p>
+</div>
+</div>
+
+</section>
+<section id="uart" class="dark" lang="he" dir="rtl">
+<p class="eyebrow">שני פרוטוקולים שונים</p>
+<h2 style="margin-bottom:16px">CAN לא מחליפה את UART</h2>
+<p class="lead" style="margin-bottom:32px">CAN ו־UART הם שני פרוטוקולים נפרדים. לכל אחד יש חוטים, חשמל וחוקים משלו, ולכל אחד תפקיד אחר.</p>
+<table style="width:1664px;font-size:28px;color:#F3F0E8">
+<tr><th style="width:22%"></th><th style="width:39%">UART</th><th>CAN</th></tr>
+<tr><td><b>כמה מכשירים</b></td><td>שניים בלבד, אחד מול אחד</td><td>הרבה בקרים על אותם שני חוטים</td></tr>
+<tr><td><b>מי מקבל</b></td><td>רק מי שבצד השני של החוט</td><td>כולם שומעים, וכל אחד מסנן לפי ID</td></tr>
+<tr><td><b>עדיפות</b></td><td>אין</td><td>ID נמוך יותר עובר ראשון</td></tr>
+<tr><td><b>רעש ומרחק</b></td><td>מתח מול האדמה, מטרים ספורים</td><td>הפרש בין שני חוטים, עשרות מטרים ליד מנועים</td></tr>
+<tr><td><b>בדיקת שגיאות</b></td><td>לכל היותר ביט זוגיות</td><td>CRC, אישור קבלה ושליחה חוזרת אוטומטית</td></tr>
+</table>
+<p class="lead" style="margin-top:40px">בלוח אחד אפשר להשתמש בשניהם יחד: UART לחיישן או למודול אחד, ו־CAN לרשת של הרבה בקרים.</p>
+
+</section>
+<section id="bridge" class="light" lang="he" dir="rtl">
+<p class="eyebrow">מי מתחבר לחוטים</p>
+<h2 class="head">רק מי שמדבר CAN מתחבר ישירות</h2>
+<div class="cards">
+<div class="card rise" style="--i:0;border-color:#0B7A4E"><p class="tag">מתחבר ישירות ל־CANH ו־CANL</p><h3>רכיבים שמדברים CAN</h3><ul style="color:#47526A"><li>לוח עם בקר CAN ו־transceiver, למשל ESP32 עם SN65HVD230</li><li>חיישנים ומודולים שנבנו במיוחד ל־CAN</li></ul></div>
+<div class="card rise" style="--i:1"><p class="tag" style="color:#B25E00">צריך מתורגמן</p><h3>רכיבים שמדברים UART</h3><ul style="color:#47526A"><li>מודול Bluetooth כמו HC-05</li><li>GPS, חיישנים טוריים ומודולים אחרים עם TX/RX</li></ul></div>
+</div>
+<div class="rise" style="--i:2;display:flex;gap:20px;align-items:center;margin-top:48px">
+<p class="pk" style="width:300px;padding:22px 0;border-radius:16px;text-align:center;font-size:30px;font-weight:600;background:#FFB547;color:#0E1424">HC-05</p>
+<div style="display:flex;flex-direction:column;align-items:center;gap:6px;width:150px;flex:none"><p class="mono" style="font-size:24px;font-weight:600;color:#B25E00">UART</p><x-shape kind="arrow-left" style="width:96px;height:36px;background:#B25E00"></x-shape></div>
+<p style="width:460px;padding:22px 0;border-radius:16px;text-align:center;font-size:30px;font-weight:600;background:#0E1424;color:#F3F0E8">ESP32-P4 · המתורגמן</p>
+<div style="display:flex;flex-direction:column;align-items:center;gap:6px;width:150px;flex:none"><p class="mono" style="font-size:24px;font-weight:600;color:#0B7A4E">CAN</p><x-shape kind="arrow-left" style="width:96px;height:36px;background:#0B7A4E"></x-shape></div>
+<p style="width:360px;padding:22px 0;border-radius:16px;text-align:center;font-size:30px;font-weight:600;background:#4FE3A1;color:#0E1424">רשת CAN</p>
+</div>
+<p class="lead" style="margin-top:32px">ה־ESP32 קורא מה־HC-05 ב־UART, ושולח את המידע הלאה ברשת כהודעת CAN עם ID משלו.</p>
+
+</section>
+<section id="where" class="light" lang="he" dir="rtl">
+<p class="eyebrow">איפה פוגשים CAN</p>
+<h2 class="head">הרבה יותר מרכבים</h2>
+<div class="cards">
+<div class="card rise" style="--i:0"><p class="tag">1</p><h3>רכבים</h3><p class="body">עשרות בקרים: מנוע, בלמים, כריות אוויר ולוח שעונים. שקע ה־OBD-II מתחבר לרשת הזו.</p></div>
+<div class="card rise" style="--i:1"><p class="tag">2</p><h3>תעשייה</h3><p class="body">מכונות, רובוטים ובקרי מנועים במפעלים.</p></div>
+<div class="card rise" style="--i:2"><p class="tag">3</p><h3>תחבורה כבדה</h3><p class="body">משאיות, רכבות וספינות.</p></div>
+<div class="card rise" style="--i:3"><p class="tag">4</p><h3>חלל</h3><p class="body">גם בלוויינים: הלוויין Smart-1 של סוכנות החלל האירופית השתמש ב־CAN.</p></div>
+</div>
+<p class="lead" style="margin-top:48px">הסיבה זהה בכל מקום: רשת אמינה, זולה ועמידה לרעש, שמחברת הרבה בקרים.</p>
+
+</section>
+<section id="wires" class="dark" lang="he" dir="rtl">
+<p class="eyebrow">החוטים</p>
+<h2 class="head">שני חוטים, והמידע הוא ההפרש ביניהם</h2>
+<div style="position:relative;width:1664px;height:460px">
+<svg aria-label="גרף מתחים של CANH ו־CANL: בביט 1 שניהם ב־2.5 וולט, בביט 0 CANH עולה ל־3.5 ו־CANL יורד ל־1.5" width="1100" height="420" viewBox="0 0 1100 420" style="position:absolute;left:0;top:40px">
+<rect x="230" y="40" width="140" height="340" fill="#4FE3A1" opacity="0.08"/><rect x="370" y="40" width="140" height="340" fill="#4FE3A1" opacity="0.08"/><rect x="650" y="40" width="140" height="340" fill="#4FE3A1" opacity="0.08"/>
+<path d="M90 60 L1070 60 M90 200 L1070 200 M90 340 L1070 340" stroke="#24304D" stroke-width="2" stroke-dasharray="6 8"/>
+<path d="M90 200 L230 200 L230 60 L370 60 L510 60 L510 200 L650 200 L650 60 L790 60 L790 200 L930 200 L1070 200" fill="none" stroke="#FFB547" stroke-width="7" stroke-linejoin="round"/>
+<path d="M90 200 L230 200 L230 340 L370 340 L510 340 L510 200 L650 200 L650 340 L790 340 L790 200 L930 200 L1070 200" fill="none" stroke="#5B9BFF" stroke-width="7" stroke-linejoin="round"/>
+</svg>
+<p class="lbl" style="left:151px;top:0px;color:#B9C4D6">1</p>
+<p class="lbl" style="left:291px;top:0px;color:#4FE3A1">0</p>
+<p class="lbl" style="left:431px;top:0px;color:#4FE3A1">0</p>
+<p class="lbl" style="left:571px;top:0px;color:#B9C4D6">1</p>
+<p class="lbl" style="left:711px;top:0px;color:#4FE3A1">0</p>
+<p class="lbl" style="left:851px;top:0px;color:#B9C4D6">1</p>
+<p class="lbl" style="left:991px;top:0px;color:#B9C4D6">1</p>
+<p class="lbl" style="left:0px;top:82px;color:#B9C4D6;font-size:24px">3.5V</p>
+<p class="lbl" style="left:0px;top:222px;color:#B9C4D6;font-size:24px">2.5V</p>
+<p class="lbl" style="left:0px;top:362px;color:#B9C4D6;font-size:24px">1.5V</p>
+<h3 style="position:absolute;left:1180px;top:60px;width:484px;color:#B9C4D6">ביט 1 · רצסיבי</h3>
+<p class="body" style="position:absolute;left:1180px;top:118px;width:484px">שני החוטים בערך ב־2.5V. ההפרש הוא 0.</p>
+<h3 style="position:absolute;left:1180px;top:220px;width:484px;color:#4FE3A1">ביט 0 · דומיננטי</h3>
+<p class="body" style="position:absolute;left:1180px;top:278px;width:484px"><span style="color:#FFB547">CANH</span> עולה ל־3.5V ו־<span style="color:#5B9BFF">CANL</span> יורד ל־1.5V. ההפרש הוא 2V.</p>
+</div>
+<p class="lead" style="margin-top:32px">רעש מבחוץ מזיז את שני החוטים יחד, וההפרש ביניהם כמעט לא משתנה. לכן CAN עובדת גם ליד מנועים.</p>
+
+</section>
+<section id="node" class="light" lang="he" dir="rtl">
+<p class="eyebrow">צומת ברשת</p>
+<h2 class="head">מה יש בכל בקר שמחובר ל־CAN</h2>
+<div class="cards">
+<div class="card rise" style="--i:0"><p class="tag">1 · תוכנה</p><h3>הקוד שלך</h3><p class="body">מחליט מה לשלוח: ID ועד 8 בייטים של מידע.</p></div>
+<x-shape kind="arrow-left" class="arr rise" style="--i:1"></x-shape>
+<div class="card rise" style="--i:2"><p class="tag">2 · בתוך השבב</p><h3>בקר TWAI</h3><p class="body">בונה את ההודעה, מוסיף CRC ומנהל בוררות ושגיאות.</p></div>
+<x-shape kind="arrow-left" class="arr rise" style="--i:3"></x-shape>
+<div class="card rise" style="--i:4"><p class="tag">3 · שבב חיצוני</p><h3>Transceiver</h3><p class="body">ממיר בין TX ו־RX של 3.3V לבין הפרש המתח על CANH ו־CANL.</p></div>
+<x-shape kind="arrow-left" class="arr rise" style="--i:5"></x-shape>
+<div class="card rise" style="--i:6"><p class="tag">4 · החוטים</p><h3>הרשת</h3><p class="body">זוג חוטים שזורים, עם נגד 120Ω בכל קצה.</p></div>
+</div>
+<p class="lead" style="margin-top:48px">ב־ESP32-P4 יש 3 בקרי TWAI בתוך השבב, אבל אין transceiver. לכן מוסיפים שבב קטן כמו SN65HVD230.</p>
+
+</section>
+<section id="frame" class="dark" lang="he" dir="rtl">
+<p class="eyebrow">הודעה</p>
+<h2 class="head">מבנה הודעת CAN</h2>
+<div style="display:flex;gap:8px">
+<div class="field fdark rise" style="--i:0;width:110px"><p class="fn">SOF</p><p class="fb">1 ביט</p></div>
+<div class="field famb rise" style="--i:1;width:300px"><p class="fn">ID</p><p class="fb">11 ביט</p></div>
+<div class="field fdark rise" style="--i:2;width:110px"><p class="fn">RTR</p><p class="fb">1 ביט</p></div>
+<div class="field fdark rise" style="--i:3;width:200px"><p class="fn">DLC</p><p class="fb">6 ביט</p></div>
+<div class="field facc rise" style="--i:4;width:420px"><p class="fn">Data</p><p class="fb">0 עד 8 בייט</p></div>
+<div class="field fdark rise" style="--i:5;width:220px"><p class="fn">CRC</p><p class="fb">16 ביט</p></div>
+<div class="field fdark rise" style="--i:6;width:110px"><p class="fn">ACK</p><p class="fb">2 ביט</p></div>
+<div class="field fdark rise" style="--i:7;width:130px"><p class="fn">EOF</p><p class="fb">7 ביט</p></div>
+</div>
+<div style="display:flex;flex-direction:column;gap:20px;margin-top:48px">
+<p class="lead fragment"><b style="color:#FFB547">ID:</b> מה ההודעה ומה העדיפות שלה, לא למי היא נשלחת. בהודעה מורחבת ה־ID הוא 29 ביט.</p>
+<p class="lead fragment"><b style="color:#4FE3A1">Data ו־DLC:</b> עד 8 בייטים של מידע, ו־DLC אומר כמה יש.</p>
+<p class="lead fragment"><b style="color:#F3F0E8">CRC ו־ACK:</b> בדיקה שההודעה הגיעה שלמה, ואישור מכל מי שקיבל אותה.</p>
+<p class="lead fragment"><b style="color:#F3F0E8">בקוד שלך:</b> <span class="mono" style="color:#4FE3A1">can.send(0x123, b"hello")</span> שולח ID ‏0x123 עם 5 בייטים.</p>
+</div>
+
+</section>
+<section id="arb" class="light" lang="he" dir="rtl">
+<p class="eyebrow">בוררות</p>
+<h2 style="margin-bottom:16px">מה קורה כששני בקרים שולחים יחד?</h2>
+<p class="lead" style="margin-bottom:40px">0 הוא דומיננטי: אם בקר אחד שולח 0, על החוט יהיה 0. כל בקר שולח את ה־ID שלו ובודק מה באמת יש על החוט.</p>
+<div style="display:flex;flex-direction:column;gap:16px">
+<div class="arbrow rise" style="--i:0"><p class="arblbl">בקר A · ID ‏0x100</p><div class="cells"><p class="c">0</p><p class="c">0</p><p class="c lose">1</p><p class="c off">0</p><p class="c off">0</p><p class="c off">0</p><p class="c off">0</p><p class="c off">0</p><p class="c off">0</p><p class="c off">0</p><p class="c off">0</p></div></div>
+<div class="arbrow rise" style="--i:1"><p class="arblbl">בקר B · ID ‏0x0F0</p><div class="cells"><p class="c">0</p><p class="c">0</p><p class="c win">0</p><p class="c">1</p><p class="c">1</p><p class="c">1</p><p class="c">1</p><p class="c">0</p><p class="c">0</p><p class="c">0</p><p class="c">0</p></div></div>
+<div class="arbrow rise" style="--i:2"><p class="arblbl" style="color:#0B7A4E">על החוט</p><div class="cells"><p class="c">0</p><p class="c">0</p><p class="c win">0</p><p class="c">1</p><p class="c">1</p><p class="c">1</p><p class="c">1</p><p class="c">0</p><p class="c">0</p><p class="c">0</p><p class="c">0</p></div></div>
+</div>
+<div style="display:flex;flex-direction:column;gap:16px;margin-top:40px">
+<p class="lead fragment"><b style="color:#0E1424">בביט השלישי</b> A שלח 1 אבל ראה 0 על החוט, ולכן הפסיק לשלוח. B ממשיך בלי שום עיכוב.</p>
+<p class="lead fragment"><b style="color:#0E1424">ID נמוך יותר = עדיפות גבוהה יותר.</b> A ינסה שוב כשהחוט יהיה שקט, ושום מידע לא הולך לאיבוד.</p>
+</div>
+
+</section>
+<section id="errors" class="dark" lang="he" dir="rtl">
+<p class="eyebrow">אמינות</p>
+<h2 style="margin-bottom:32px">CAN מגלה תקלות בעצמה</h2>
+<div class="pills" style="margin-bottom:56px">
+<p class="pill">CRC: בדיקה שההודעה שלמה</p>
+<p class="pill">ACK: מישהו קיבל אותה</p>
+<p class="pill">כל שולח בודק כל ביט ששלח</p>
+<p class="pill">שליחה חוזרת אוטומטית</p>
+</div>
+<div style="display:flex;gap:24px;align-items:stretch">
+<div class="state rise" style="--i:0;background:#1D4A3A;border:2px solid #4FE3A1"><p class="tag">מצב רגיל</p><h3 class="mono" style="font-size:36px">Error Active</h3><p class="body" style="margin-top:12px">הבקר משתתף ברשת ומדווח על כל שגיאה שהוא רואה.</p></div>
+<x-shape kind="arrow-left" class="arr rise" style="--i:1;background:#B9C4D6"></x-shape>
+<div class="state rise" style="--i:2;background:#162038;border:2px solid #FFB547"><p class="tag" style="color:#FFB547">מונה שגיאות מעל 127</p><h3 class="mono" style="font-size:36px">Error Passive</h3><p class="body" style="margin-top:12px">הבקר ממשיך לעבוד, אבל בזהירות ובלי להפריע לאחרים.</p></div>
+<x-shape kind="arrow-left" class="arr rise" style="--i:3;background:#B9C4D6"></x-shape>
+<div class="state rise" style="--i:4;background:#162038;border:2px solid #FF6B6B"><p class="tag" style="color:#FF8A8A">מונה שגיאות מעל 255</p><h3 class="mono" style="font-size:36px">Bus-Off</h3><p class="body" style="margin-top:12px">הבקר מתנתק מהרשת בעצמו, כדי שבקר תקול לא ישבש את כולם.</p></div>
+</div>
+<p class="lead" style="margin-top:40px">בקוד שלך, <span class="mono" style="color:#4FE3A1">can.info()</span> מראה את המצב ואת מוני השגיאות.</p>
+
+</section>
+<section id="twai" class="light" lang="he" dir="rtl">
+<p class="eyebrow">חלק 3 · בפועל</p>
+<h2 style="margin-bottom:16px">TWAI: ה־CAN של Espressif</h2>
+<p class="lead" style="margin-bottom:48px">TWAI הוא השם ש־Espressif נותנת לבקר ה־CAN שבשבבים שלה. ב־MicroPython הוא נקרא פשוט machine.CAN.</p>
+<div class="cards">
+<div class="card rise" style="--i:0"><p class="tag">השם</p><h3>Two-Wire Automotive Interface</h3><p class="body">ממשק רכב של שני חוטים.</p></div>
+<div class="card rise" style="--i:1"><p class="tag">תאימות</p><h3>CAN קלאסי</h3><p class="body">לפי התקן ISO 11898-1, עם ID של 11 ביט או של 29 ביט.</p></div>
+<div class="card rise" style="--i:2"><p class="tag">ב־ESP32-P4</p><h3>3 בקרים</h3><p class="body">אפשר להפעיל עד שלוש רשתות CAN בו זמנית.</p></div>
+<div class="card rise" style="--i:3"><p class="tag">מה אין</p><h3>בלי CAN FD</h3><p class="body">הודעות CAN FD נחשבות שגיאה, ו־transceiver צריך להוסיף מבחוץ.</p></div>
+</div>
+
+</section>
+<section id="code1" class="dark" lang="he" dir="rtl">
+<p class="eyebrow">הקוד · חלק 1</p>
+<h2 class="head">בדיקה בלי שום חומרה נוספת</h2>
+<div style="display:flex;gap:56px;align-items:flex-start">
+<div class="steps" style="flex:1">
+<div class="step"><p class="num">1</p><p class="steptxt"><b>CAN(0, …)</b>: בקר TWAI מספר 0, במהירות 500,000 ביט בשנייה.</p></div>
+<div class="step fragment"><p class="num">2</p><p class="steptxt"><b>LOOPBACK</b>: הלוח שומע את ההודעות של עצמו, ולכן tx ו־rx על אותו פין.</p></div>
+<div class="step fragment"><p class="num">3</p><p class="steptxt"><b>send</b>: הודעה רגילה עם ID ‏0x123, והודעה מורחבת עם ID של 29 ביט.</p></div>
+<div class="step fragment"><p class="num">4</p><p class="steptxt"><b>recv(500)</b>: מחכה עד 500ms ומחזיר (id, extframe, rtr, data).</p></div>
+</div>
+<pre class="mono codecol rise" dir="ltr">from machine import CAN
+
+can = CAN(0, tx=34, rx=34, bitrate=500000,
+          mode=CAN.LOOPBACK)
+
+can.send(0x123, b"hello")
+can.send(0x18FF50E5, b"\x01\x02\x03",
+         extframe=True)
+
+print("got:", can.recv(500))
+print("got:", can.recv(500))
+can.deinit()          <span class="cm"># release the controller</span></pre>
+</div>
+
+</section>
+<section id="code2" class="dark" lang="he" dir="rtl">
+<p class="eyebrow">הקוד · חלק 2</p>
+<h2 class="head">רשת אמיתית: מאזינים ושולחים</h2>
+<div style="display:flex;gap:56px;align-items:flex-start">
+<div class="steps" style="flex:1">
+<div class="step"><p class="num">1</p><p class="steptxt"><b>tx=34, rx=35</b>: שני פינים נפרדים, אל ה־transceiver.</p></div>
+<div class="step fragment"><p class="num">2</p><p class="steptxt"><b>recv(1000)</b>: מחכה עד שנייה להודעה ומדפיס את ה־ID והמידע.</p></div>
+<div class="step fragment"><p class="num">3</p><p class="steptxt"><b>send(0x321, …)</b>: שולח מונה שעולה בכל סיבוב, ועוד בייט קבוע 0x55.</p></div>
+<div class="step fragment"><p class="num">4</p><p class="steptxt"><b>except</b>: אם אף בקר לא אישר את ההודעה, מדפיסים את מצב השגיאות.</p></div>
+</div>
+<pre class="mono codecol rise" dir="ltr">can = CAN(0, tx=34, rx=35, bitrate=500000)
+<span class="cm"># can.set_filter(0x100, 0x700)  ids 0x100..0x1FF</span>
+n = 0
+while True:
+    msg = can.recv(1000)
+    if msg:
+        cid, ext, rtr, data = msg
+        print("id 0x%X  %s" % (cid, data.hex(" ")))
+    try:
+        can.send(0x321, bytes([n &amp; 0xFF, 0x55]))
+    except OSError as e:
+        print("send:", e, can.info())
+    n += 1</pre>
+</div>
+
+</section>
+<section id="wiring" class="light" lang="he" dir="rtl">
+<p class="eyebrow">חיבור</p>
+<h2 style="margin-bottom:24px">ESP32-P4, transceiver ובקר נוסף</h2>
+<div style="position:relative;width:1664px;height:500px">
+<svg aria-label="שרטוט חיבור: GPIO34 ל־CTX, GPIO35 ל־CRX, ‏3V3 ו־GND מהלוח אל ה־transceiver; CANH ו־CANL מה־transceiver אל בקר CAN נוסף, עם נגד 120 אוהם בכל קצה" width="1664" height="500" viewBox="0 0 1664 500" style="position:absolute;left:0;top:0">
+<path d="M1000 170 L1244 170" stroke="#0B7A4E" stroke-width="6"/>
+<path d="M1000 250 L1244 250" stroke="#2F6FD6" stroke-width="6"/>
+<path d="M1000 330 L1244 330" stroke="#D64545" stroke-width="6"/>
+<path d="M1000 410 L1244 410" stroke="#0E1424" stroke-width="6"/>
+<path d="M300 210 L640 210" stroke="#E08A00" stroke-width="7"/>
+<path d="M300 290 L640 290" stroke="#2F6FD6" stroke-width="7"/>
+<path d="M332 210 L332 222 M332 278 L332 290 M602 210 L602 222 M602 278 L602 290" stroke="#47526A" stroke-width="4"/>
+<rect x="320" y="222" width="24" height="56" rx="4" fill="#F3F0E8" stroke="#47526A" stroke-width="4"/>
+<rect x="590" y="222" width="24" height="56" rx="4" fill="#F3F0E8" stroke="#47526A" stroke-width="4"/>
+</svg>
+<div style="position:absolute;left:1244px;top:60px;width:420px;height:420px;background:#162038;border-radius:24px;padding:24px;box-sizing:border-box"><h3 style="color:#F3F0E8;text-align:center">לוח ESP32-P4</h3></div>
+<div style="position:absolute;left:640px;top:60px;width:360px;height:420px;background:#0E1424;border-radius:24px;padding:24px;box-sizing:border-box"><h3 class="mono" style="color:#F3F0E8;text-align:center;font-size:32px">SN65HVD230</h3></div>
+<div style="position:absolute;left:0px;top:60px;width:300px;height:420px;background:#24304D;border-radius:24px;padding:24px;box-sizing:border-box"><h3 style="color:#F3F0E8;text-align:center;font-size:34px">בקר CAN נוסף</h3></div>
+<p class="lbl" style="left:1264px;top:150px;color:#4FE3A1">GPIO34</p>
+<p class="lbl" style="left:1264px;top:230px;color:#8FB8FF">GPIO35</p>
+<p class="lbl" style="left:1264px;top:310px;color:#FF8A8A">3V3</p>
+<p class="lbl" style="left:1264px;top:390px;color:#F3F0E8">GND</p>
+<p class="lbl" style="left:924px;top:150px;color:#4FE3A1">CTX</p>
+<p class="lbl" style="left:924px;top:230px;color:#8FB8FF">CRX</p>
+<p class="lbl" style="left:924px;top:310px;color:#FF8A8A">3V3</p>
+<p class="lbl" style="left:924px;top:390px;color:#F3F0E8">GND</p>
+<p class="lbl" style="left:660px;top:190px;color:#FFB547">CANH</p>
+<p class="lbl" style="left:660px;top:270px;color:#8FB8FF">CANL</p>
+<p class="lbl" style="left:206px;top:190px;color:#FFB547">CANH</p>
+<p class="lbl" style="left:206px;top:270px;color:#8FB8FF">CANL</p>
+<p class="lbl" style="left:356px;top:232px;color:#47526A;font-size:24px">120Ω</p>
+<p class="lbl" style="left:520px;top:232px;color:#47526A;font-size:24px">120Ω</p>
+</div>
+<p class="lead" style="margin-top:32px">נגד של 120Ω רק בשני הקצוות של הרשת. ב־transceiver של 3.3V אין צורך בהתאמת מתחים ללוח.</p>
+
+</section>
+<section id="ideas" class="dark" lang="he" dir="rtl">
+<p class="eyebrow">מה אפשר לבנות</p>
+<h2 class="head">רעיונות לפרויקטים עם CAN</h2>
+<div class="cards">
+<div class="card hot rise" style="--i:0"><p class="tag">מתאים לפרויקט שלך</p><h3>אצבעות ← טבעת</h3><p class="body">לוח אחד מזהה 5 אצבעות במצלמה ושולח הודעת CAN. לוח שני מקבל אותה ומדליק את טבעת ה־WS2812.</p></div>
+<div class="card rise" style="--i:1"><p class="tag">רכב</p><h3>קריאה מ־OBD-II</h3><p class="body">סל"ד, מהירות וטמפרטורה, מוצגים בצבעים על הטבעת. רק קוראים, לא שולחים.</p></div>
+<div class="card rise" style="--i:2"><p class="tag">חיישנים</p><h3>רשת חיישנים</h3><p class="body">כמה לוחות עם חיישנים ששולחים נתונים ללוח מרכזי, גם כשהם רחוקים.</p></div>
+<div class="card rise" style="--i:3"><p class="tag">רובוטיקה</p><h3>בקרי מנועים</h3><p class="body">לוח ראשי ששולח פקודות לכמה בקרי מנועים, כמו ברובוט תעשייתי.</p></div>
+</div>
+<p class="lead" style="margin-top:48px">המשותף לכולם: כמה בקרים שצריכים לדבר זה עם זה באמינות, גם במרחק וגם ליד רעש חשמלי.</p>
+
+</section>
+<section id="summary" class="accent-bg" lang="he" dir="rtl" style="display:flex;flex-direction:column;justify-content:center">
+<p class="eyebrow">בקיצור</p>
+<h2 style="margin-bottom:48px">ארבעה דברים לזכור</h2>
+<div style="display:flex;flex-direction:column;gap:36px">
+<div class="rise" style="--i:0;display:flex;gap:40px;align-items:center"><p style="font-family:'Rubik',Arial,sans-serif;font-size:64px;font-weight:800;width:80px;flex:none">1</p><p style="font-size:36px;font-weight:500"><b>CAN היא פרוטוקול נפרד:</b> רשת של הרבה בקרים על שני חוטים. רכיב UART מתחבר דרך לוח שמתרגם.</p></div>
+<div class="rise" style="--i:1;display:flex;gap:40px;align-items:center"><p style="font-family:'Rubik',Arial,sans-serif;font-size:64px;font-weight:800;width:80px;flex:none">2</p><p style="font-size:36px;font-weight:500"><b>הפרש מתח:</b> CANH ו־CANL זזים הפוך, ולכן רעש כמעט לא משפיע.</p></div>
+<div class="rise" style="--i:2;display:flex;gap:40px;align-items:center"><p style="font-family:'Rubik',Arial,sans-serif;font-size:64px;font-weight:800;width:80px;flex:none">3</p><p style="font-size:36px;font-weight:500"><b>ה־ID קובע עדיפות:</b> ID נמוך מנצח בבוררות, ושום מידע לא הולך לאיבוד.</p></div>
+<div class="rise" style="--i:3;display:flex;gap:40px;align-items:center"><p style="font-family:'Rubik',Arial,sans-serif;font-size:64px;font-weight:800;width:80px;flex:none">4</p><p style="font-size:36px;font-weight:500"><b>ב־ESP32-P4:</b> בקר TWAI בפנים, transceiver בחוץ, ו־machine.CAN בקוד.</p></div>
+</div>
+
+</section>
+</div>
+<div id="bar"><button id="prev" title="previous">&#8592;</button><span id="num"></span><button id="next" title="next">&#8594;</button><button id="fs" title="full screen">&#x26F6;</button></div>
+<script>
+const S=[...document.querySelectorAll('#stage>section')],stage=document.getElementById('stage');
+let cur=0;
+function fit(){const k=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform='translate(-50%,-50%) scale('+k+')';}
+function frags(){return [...S[cur].querySelectorAll('.fragment')];}
+function go(i,fromEnd){i=Math.max(0,Math.min(S.length-1,i));S[cur].classList.remove('on');cur=i;
+ frags().forEach(f=>f.classList.toggle('visible',!!fromEnd));S[cur].classList.add('on');
+ document.getElementById('num').textContent=(cur+1)+' / '+S.length;history.replaceState(null,'','#'+(cur+1));}
+function next(){const h=frags().find(f=>!f.classList.contains('visible'));if(h)h.classList.add('visible');else go(cur+1);}
+function prev(){const v=frags().filter(f=>f.classList.contains('visible'));if(v.length)v[v.length-1].classList.remove('visible');else go(cur-1,true);}
+addEventListener('keydown',e=>{if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();next();}
+ else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(e.key)){e.preventDefault();prev();}
+ else if(e.key==='Home')go(0);else if(e.key==='End')go(S.length-1);else if(e.key==='f')fs();});
+document.getElementById('next').onclick=next;document.getElementById('prev').onclick=prev;
+function fs(){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();}
+document.getElementById('fs').onclick=fs;
+stage.addEventListener('click',next);
+let tx=null;addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});
+addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx;tx=null;if(Math.abs(dx)>40)(dx>0?next():prev());});
+addEventListener('resize',fit);fit();
+go((parseInt(location.hash.slice(1))||1)-1);
+</script></body></html>
