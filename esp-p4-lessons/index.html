@@ -48,7 +48,7 @@ async function titleOf(name) {
   try {
     const r = await fetch("https://api.github.com/repos/abedchina/my-first-page/contents/esp-p4-lessons");
     if (!r.ok) return;                                   /* keep the list written above */
-    files = (await r.json()).filter(f => f.type === "file" && f.name !== "index.html" && !f.name.startsWith("."));
+    files = (await r.json()).filter(f => f.type === "file" && f.name !== "index.html" && f.name.toLowerCase() !== "readme.md" && !f.name.startsWith("."));
   } catch (e) { return; }
   files.sort((a, b) => {
     const ia = ORDER.indexOf(a.name), ib = ORDER.indexOf(b.name);
